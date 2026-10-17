@@ -29,9 +29,18 @@ public class UIBoosterPanel : MonoBehaviour
     public void BuyBooster()
     {
         if (!CurrencyManager.Instance.Has(currencyType, boosterSO.price)) return;
-
         CurrencyManager.Instance.TrySpend(currencyType, boosterSO.price);
-        BoosterManager.Instance.AddBooster(boosterType, 1);
+
+        RewardService.Instance.Grant(
+            new[] { 
+                new RewardItem 
+                { 
+                    type = RewardType.Booster, 
+                    booster = boosterType, 
+                    amount = 1 
+                }},
+            RewardSource.UIShop, boosterType.ToString());
+
         UIManager.Instance.ClosePanel();
     }
 }

@@ -74,7 +74,7 @@ public class BoosterManager : MonoBehaviour
 
         data.count--;
         Save();
-        OnBoosterCountChanged?.Invoke(type, data.count);
+        OnBoosterCountChanged?.Invoke(type, data.count);        
         return true;
     }
 

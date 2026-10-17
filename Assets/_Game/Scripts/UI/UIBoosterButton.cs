@@ -108,15 +108,15 @@ public class UIBoosterButton : MonoBehaviour
         }
 
         if (boosterSO.RequiresSelection)
-        {
             BoosterSelectionManager.Instance.BeginSelection(boosterSO, boosterType);
-        }
 
         else
         {
-            Debug.Log("UseBooster: " + boosterType);
             if (!BoosterManager.Instance.TryUseBooster(boosterType)) return;
             boosterSO.Activate(new BoosterContext());
+            Analytics.Service.LogResourceSpend(boosterType.ToString(), 1, "booster_spend");
+
+            // level parametresi eklenebilir -- kaçýncý levellerde hangi booster kullanmýþ infosu için
             // plate ve shuffle için
         }
     }

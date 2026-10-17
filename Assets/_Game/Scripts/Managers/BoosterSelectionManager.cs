@@ -18,7 +18,6 @@ public class BoosterSelectionManager : MonoBehaviour
         if (IsSelecting) CancelSelection(); // ayný anda iki booster seçim modunda olamaz
 
         ShowPanel(true);
-
         activeBoosterSO = boosterSO;
         activeBoosterType = type;
         activeBoosterSO.OnSelectionStart();
@@ -34,7 +33,6 @@ public class BoosterSelectionManager : MonoBehaviour
     public bool TrySelectTurret(Turret turret)
     {
         if (!IsSelecting) return false;
-
         if (!BoosterManager.Instance.TryUseBooster(activeBoosterType))
         {
             CancelSelection();

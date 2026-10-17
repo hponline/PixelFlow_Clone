@@ -1,7 +1,7 @@
 using System;
 
 public enum RewardType { Currency, Life, Booster }
-public enum RewardSource { LevelWin, Ad, IAP, Daily }
+public enum RewardSource { LevelWin, Ad, IAP, UIShop }
 
 [Serializable]
 public struct RewardItem

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 
-public class RewardService : MonoBehaviour, IAnalyticsService
+public class RewardService : MonoBehaviour
 {
     public static RewardService Instance { get; private set; }
 
@@ -36,24 +36,9 @@ public class RewardService : MonoBehaviour, IAnalyticsService
                 _ => "Life"
             };
             // Analytics: resource earn eventi (item, amount, source, sourceId)
-            LogResourceEarn(name, item.amount, source.ToString(), sourceId);
+            Analytics.Service.LogResourceEarn(name, item.amount, source.ToString(), sourceId);
 
         }
         OnRewardGranted?.Invoke(items, source);
-    }
-
-    public void LogResourceEarn(string resource, int amount, string source, string sourceId)
-    {
-        Debug.Log($"[Analytics] earn {resource} x{amount} src={source}/{sourceId}");
-    }
-
-    public void LogResourceSpend(string resource, int amount, string sink, string sinkId)
-    {
-        Debug.Log($"[Analytics] spend {resource} x{amount} sink={sink}/{sinkId}");
-    }
-
-    public void LogPurchase(string productId, decimal price, string currency, string transactionId)
-    {
-        Debug.Log($"[Analytics] purchase {productId} {price} {currency} tx={transactionId}");
     }
 }

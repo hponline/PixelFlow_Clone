@@ -18,6 +18,7 @@ public class MoveHandBoosterSO : BoosterSO
     public override void Activate(BoosterContext context)
     {
         if (context.selectedTurret == null) return;
-        context.selectedTurret.SendLinkTurret();
+        //context.selectedTurret.SendLinkTurret();
+        Analytics.Service.LogResourceSpend(boosterType.ToString(), 1, "booster_spend");
     }
 }

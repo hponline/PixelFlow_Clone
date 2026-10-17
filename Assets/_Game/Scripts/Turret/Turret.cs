@@ -217,7 +217,7 @@ public class Turret : MonoBehaviour, IClickable
     {
         transform.DOKill();
         transform.localScale = defaultScale;
-
+        turretMaterial.TurretUnlock();
         transform.DOPunchScale(Vector3.one * 0.3f, animDuration)
             .OnComplete(() =>
             {
@@ -241,7 +241,8 @@ public class Turret : MonoBehaviour, IClickable
             return;
         }
 
-        if (currentState != TurretState.InInventory) return;
+        if (currentState != TurretState.InInventory)
+            return;
 
         SendLinkTurret();
     }

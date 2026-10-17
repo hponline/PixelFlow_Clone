@@ -86,12 +86,6 @@ public class PlatePoolManager : MonoBehaviour
         }
     }
 
-    [Button]
-    public void AddPlate()
-    {
-        AddPlateSlot();
-    }
-
     public void AddPlateSlot()
     {
         Plate plate = Instantiate(platePrefab, plateContainer);
