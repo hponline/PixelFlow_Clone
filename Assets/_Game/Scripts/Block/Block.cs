@@ -1,8 +1,9 @@
 using DG.Tweening;
+using Lean.Pool;
 using System;
 using UnityEngine;
 
-public class Block : MonoBehaviour
+public class Block : MonoBehaviour, IPoolable
 {
     public static event Action<Block> OnBlockDestroyed;
 
@@ -14,14 +15,30 @@ public class Block : MonoBehaviour
     public int gridZ;
 
     [SerializeField, Range(0, 1)] float punchForce = 0.2f;
+    bool isDestroying;
 
     public void DestroyBlock()
     {
+        if (isDestroying) return;
+        isDestroying = true;
+
         transform.DOPunchScale(Vector3.one * punchForce, GameTags.Animation.DOTWEEN_BLOCK_DEAD_DURATION).SetEase(Ease.InBack).OnComplete(() =>
         {
             OnBlockDestroyed?.Invoke(this);
-            isShot = false;
-            Lean.Pool.LeanPool.Despawn(gameObject);
+            LeanPool.Despawn(gameObject);
         });
+    }
+
+    public void OnSpawn()
+    {
+        isShot = false;
+        isDestroying = false;
+    }
+
+    public void OnDespawn()
+    {
+        transform.DOKill();
+        isShot = false;
+        isDestroying = false;
     }
 }

@@ -27,6 +27,7 @@ public class Plate : MonoBehaviour
     {
         transform.GetLocalPositionAndRotation(out startLocalPos, out startLocalRot);
         visualStartLocalRot = visual.localRotation;
+        isReturning = true;
     }
 
     public void Init(SplineComputer spline, float speed, Turret turret, PlatePoolManager pool, Action onComplete = null)
@@ -93,6 +94,24 @@ public class Plate : MonoBehaviour
         if (currentTurret == null) return;
         currentTurret.OnStateChanged -= OnTurretStateChanged;
         currentTurret = null;
+    }
+
+    public void ResetState()
+    {
+        KillTween();
+        transform.DOKill();
+
+        follower.onEndReached -= OnEnd;
+        follower.enabled = false;
+        follower.spline = null;
+
+        UnsubscribeTurret();
+        onMountComplete = null;
+        isReturning = true;
+
+        gameObject.SetActive(true);
+        ResetPose();
+        visual.localRotation = visualStartLocalRot;
     }
 
     void ReturnToStart()

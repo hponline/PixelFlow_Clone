@@ -30,11 +30,23 @@ public class TurretInventory : MonoBehaviour
     private void Start()
     {
         GameEvent.OnLevelChanged += OnHandleCacheComponents;
+        GameEvent.OnLevelRestart += CacheComponents;
         CacheComponents();
     }
     private void OnDisable()
     {
+        GameEvent.OnLevelRestart -= CacheComponents;
         GameEvent.OnLevelChanged -= OnHandleCacheComponents;
+    }
+
+    public void Clear()
+    {
+        foreach (var item in rays)
+            item.Clear();
+
+        foreach (var list in turretCache)
+            foreach (var item in list)
+                RemoveTurret(item.gameObject);
     }
 
     public int CheckTotalTurrets()
@@ -231,7 +243,6 @@ public class TurretInventory : MonoBehaviour
                 highlightCache[i][j]?.SetHighlighted(active);
             }
         }
-
         if (!active)
             RestoreDefaultClickable();
 

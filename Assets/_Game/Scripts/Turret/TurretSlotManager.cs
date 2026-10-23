@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 public class TurretSlotManager : MonoBehaviour
 {
@@ -7,7 +8,61 @@ public class TurretSlotManager : MonoBehaviour
     public TurretSlot[] turretSlots;
     bool isCompacting = false;
 
-    private void Awake() => Instance = this;
+    public event Action<bool> OnTurretPlaceChanged;
+    bool wasAllFull;
+
+    private void Awake()
+    {
+        Instance = this;
+
+        for (int i = 0; i < turretSlots.Length; i++)
+            turretSlots[i].OnFullChanged += HandleSlotChanged;
+    }
+
+    private void OnDisable()
+    {
+        for (int i = 0; i < turretSlots.Length; i++)
+            turretSlots[i].OnFullChanged -= HandleSlotChanged;
+    }
+
+    public void Clear()
+    {
+        foreach (var item in turretSlots)
+        {
+            item.ClearState();
+        }
+    }
+
+    void HandleSlotChanged(bool _)
+    {
+        bool allFull = AreAllSlotsFull();
+
+        if (allFull && !wasAllFull)
+            PunchAllSlots();
+
+        wasAllFull = allFull;
+        OnTurretPlaceChanged?.Invoke(allFull);
+    }
+
+    bool AreAllSlotsFull()
+    {
+        for (int i = 0; i < turretSlots.Length; i++)
+            if (!turretSlots[i].isFull) return false;
+
+        for (int i = 0; i < turretSlots.Length; i++)
+            turretSlots[i].ShowAndHideSlotParticle();
+
+        return true;
+    }
+
+    void PunchAllSlots()
+    {
+        var ui = UIManager.Instance;
+        for (int i = 0; i < turretSlots.Length; i++)
+        {
+            ui.PanelPunchAnimation(turretSlots[i].gameObject);
+        }
+    }
 
     public bool TryPlaceTurret(Turret turret)
     {
@@ -22,7 +77,8 @@ public class TurretSlotManager : MonoBehaviour
             }
         }
 
-        GameEvent.TriggerSlotFull();
+        Debug.Log("TurretManager Slotlar Dolu");
+        GameEvent.TriggerLevelLose();
         return false;
     }
 

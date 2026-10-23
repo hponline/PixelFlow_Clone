@@ -3,7 +3,7 @@ using Dreamteck.Splines;
 using Lean.Pool;
 using System;
 using System.Collections.Generic;
-using NaughtyAttributes;
+using DG.Tweening;
 
 public class TurretManager : MonoBehaviour
 {
@@ -20,19 +20,23 @@ public class TurretManager : MonoBehaviour
 
     GridContext gridContext;
 
-    List<Turret> turretLocks = new();
+    [SerializeField] List<Turret> turretLocks = new();
+    public List<GameObject> activeTurret = new();
+    public Action OnWaitRestart;
 
     void Awake()
     {
         Instance = this;
-
+    }
+    private void OnEnable()
+    {
         GameEvent.OnLevelChanged += OnHandleTurretLocks;
-        GameEvent.OnLevelCompleted += ClearTurretList;
+        GameEvent.OnLevelCompleted += ClearLocksTurretList;
     }
     private void OnDisable()
     {
         GameEvent.OnLevelChanged -= OnHandleTurretLocks;
-        GameEvent.OnLevelCompleted -= ClearTurretList;
+        GameEvent.OnLevelCompleted -= ClearLocksTurretList;
     }
 
     private void Start()
@@ -44,6 +48,8 @@ public class TurretManager : MonoBehaviour
     {
         Turret prefab = GetTurretPrefabByColor(color);
         Turret turret = LeanPool.Spawn(prefab, turretContainer);
+
+        activeTurret.Add(turret.gameObject);
 
         turret.Init(gridContext, ammo, state);
         if (state == TurretUnlockState.Locked)
@@ -68,7 +74,27 @@ public class TurretManager : MonoBehaviour
         }
     }
 
-    void ClearTurretList()
+    public void ClearAllTurrets()
+    {
+        for (int i = activeTurret.Count - 1; i >= 0; i--)
+        {
+            var go = activeTurret[i];
+            if (go == null) continue;
+
+            if (go.TryGetComponent(out Turret t)) 
+                t.ResetForRestart();
+
+            go.transform.SetParent(turretContainer);
+            LeanPool.Despawn(go);
+        }
+
+        activeTurret.Clear();
+        turretLocks.Clear();
+        TurretInventory.Instance.Clear(); 
+        TurretSlotManager.Instance.Clear();   
+    }
+
+    void ClearLocksTurretList()
     {
         turretLocks.Clear();
     }
@@ -77,7 +103,7 @@ public class TurretManager : MonoBehaviour
     {
         foreach (var prefab in turretPrefabs)
         {
-            if (prefab.turretSO.TurretColor == color)            
+            if (prefab.turretSO.TurretColor == color)
                 return prefab;
         }
 

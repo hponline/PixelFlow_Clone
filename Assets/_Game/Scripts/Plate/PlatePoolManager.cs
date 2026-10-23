@@ -43,12 +43,6 @@ public class PlatePoolManager : MonoBehaviour
 
         currentPlate = count;
         RefreshPositions();
-
-        GameEvent.OnLevelChanged += OnHandleResetPlate;
-    }
-    private void OnDisable()
-    {
-        GameEvent.OnLevelChanged -= OnHandleResetPlate;
     }
 
     public bool TryGetPlate(out Plate plate)
@@ -67,7 +61,11 @@ public class PlatePoolManager : MonoBehaviour
     }
 
     public void ReturnPlate(Plate plate)
-    {        
+    {
+        if (plate == null) return;
+        if (!plateList.Contains(plate)) return;
+        if (availablePlates.Contains(plate)) return;
+
         availablePlates.Add(plate);
         currentPlate++;
         RefreshPositions();
@@ -106,28 +104,25 @@ public class PlatePoolManager : MonoBehaviour
     }
 
     [Button]
-    void ResetPlate()
+    public void ResetPlate()
     {
         while (plateList.Count > baseMaxPlate)
         {
             Plate extra = plateList[^1];
             plateList.RemoveAt(plateList.Count -1);
-            availablePlates.Remove(extra);
+            extra.ResetState();
             Destroy(extra.gameObject);
         }
 
         maxPlate = baseMaxPlate;
         availablePlates.Clear();
-        for (int i = 0; i < baseMaxPlate; i++)
-            availablePlates.Add(plateList[i]);
-
-        currentPlate = baseMaxPlate;
+        foreach (var p in plateList)
+        {
+            p.ResetState();
+            availablePlates.Add(p);
+        }
+        currentPlate = availablePlates.Count;
         RefreshPositions();
         GameEvent.TriggerPlateChanged();
-    }
-
-    void OnHandleResetPlate(int value)
-    {
-        ResetPlate();
     }
 }

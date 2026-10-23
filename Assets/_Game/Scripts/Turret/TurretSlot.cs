@@ -1,25 +1,30 @@
 using DG.Tweening;
+using System;
 using UnityEngine;
 
 public class TurretSlot : MonoBehaviour, IClickable
 {
     [SerializeField] int slotIndex;
     [SerializeField] Collider _collider;
+    public GameObject slotParticle;
     public bool isFull = false;
 
     [SerializeField] float slotJumpPower = 5f;
     [SerializeField] float splineJumpPower = 10f;
+    [SerializeField, Range(0,1)] float slotDurationParticle = .5f;
 
     float animDuration = GameTags.Animation.DOTWEEN_ANIM_DURATION;
     Turret currentTurret;
 
     public Turret CurrentTurret => currentTurret;
-    public int SlotIndex => slotIndex;
+
+    public event Action<bool> OnFullChanged;
 
     public void Place(Turret turret, bool isCompacting = false)
     {
         if (isFull) return;
         isFull = true;
+        OnFullChanged?.Invoke(isFull);
         _collider.enabled = false;
 
         turret.transform.DOKill();
@@ -93,7 +98,9 @@ public class TurretSlot : MonoBehaviour, IClickable
     public void OnClick()
     {
         if (!isFull) return;
-        if (PlatePoolManager.Instance.CurrentPlate == 0)
+        UIManager.Instance.PanelPunchAnimation(gameObject);
+
+        if (PlatePoolManager.Instance.AvailableCount == 0)
         {
             GameEvent.TriggerPlateCountEmpty();
             return;
@@ -117,5 +124,15 @@ public class TurretSlot : MonoBehaviour, IClickable
         ClearState();
         TurretSlotManager.Instance.CompactSlots();
         turret.SendToSplineWithLink();
+    }
+
+    public void ShowAndHideSlotParticle()
+    {
+        slotParticle.SetActive(true);
+        
+        DOVirtual.DelayedCall(slotDurationParticle, () =>
+        {
+            slotParticle.SetActive(false);
+        });
     }
 }

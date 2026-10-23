@@ -8,6 +8,7 @@ using System;
 public class Turret : MonoBehaviour, IClickable
 {
     public event Action<TurretState, TurretState> OnStateChanged;
+    public static event Action<Turret> OnTurretDestroyed;
 
     [Header("References")]
     public TurretSOData turretSO;
@@ -76,6 +77,13 @@ public class Turret : MonoBehaviour, IClickable
         SetState(TurretState.InInventory);
     }
 
+    public void ResetForRestart()
+    {
+        currentPlate?.RecallPlate();
+        currentPlate = null;
+        enabled = false;
+    }
+
     public void SetState(TurretState next)
     {
         TurretState prev = currentState;
@@ -109,7 +117,7 @@ public class Turret : MonoBehaviour, IClickable
         turretAnimController.Attack();
 
         transform.DOKill(true);
-        transform.DOPunchScale(Vector3.one * turretAttackAnimPunch, 0.2f, vibrato: 1, elasticity: 0.1f);
+        transform.DOPunchScale(Vector3.one * turretAttackAnimPunch, 0.2f, vibrato: 1, elasticity: 0.1f).SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
         if (projectileMagazine <= 0)
             TryDeSpawn();
@@ -141,7 +149,12 @@ public class Turret : MonoBehaviour, IClickable
         seq.Append(transform.DOMove(transform.position + Vector3.forward, animDuration));
         seq.Join(transform.DORotate(new Vector3(0, 180, 0), animDuration));
         seq.Join(transform.DOScale(0, animDuration).SetEase(Ease.InOutSine));
-        seq.OnComplete(() => LeanPool.Despawn(this));
+        seq.SetLink(gameObject, LinkBehaviour.KillOnDisable);
+        seq.OnComplete(() =>
+        {
+            OnTurretDestroyed?.Invoke(this);
+            LeanPool.Despawn(this);
+        });
     }
 
     public void SendToSlot()
@@ -153,8 +166,10 @@ public class Turret : MonoBehaviour, IClickable
 
     public void SendToPlate(Plate plate, Transform mountPoint, Action onComplete = null)
     {
-        transform.DOJump(TurretManager.Instance.GetSplinePosition(), 3f, 1, jumpAnimDuration).SetEase(Ease.InOutQuad).OnComplete(() =>
+        transform.DOJump(TurretManager.Instance.GetSplinePosition(), 3f, 1, jumpAnimDuration).SetEase(Ease.InOutQuad).SetLink(gameObject, LinkBehaviour.KillOnDisable)
+            .OnComplete(() =>
         {
+
             SetState(TurretState.OnPlate);
             SetPlate(plate);
             transform.SetParent(mountPoint);
@@ -218,7 +233,7 @@ public class Turret : MonoBehaviour, IClickable
         transform.DOKill();
         transform.localScale = defaultScale;
         turretMaterial.TurretUnlock();
-        transform.DOPunchScale(Vector3.one * 0.3f, animDuration)
+        transform.DOPunchScale(Vector3.one * 0.3f, animDuration).SetLink(gameObject, LinkBehaviour.KillOnDisable)
             .OnComplete(() =>
             {
                 transform.localScale = defaultScale;
@@ -236,7 +251,7 @@ public class Turret : MonoBehaviour, IClickable
         if (BoosterSelectionManager.Instance.IsSelecting)
         {
             if (currentState == TurretState.InInventory)
-                BoosterSelectionManager.Instance.TrySelectTurret(this);
+            BoosterSelectionManager.Instance.TrySelectTurret(this);
 
             return;
         }

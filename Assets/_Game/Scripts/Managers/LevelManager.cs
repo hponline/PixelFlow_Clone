@@ -1,4 +1,5 @@
-﻿using Lean.Pool;
+﻿using DG.Tweening;
+using Lean.Pool;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -36,6 +37,8 @@ public class LevelManager : MonoBehaviour
     [Header("Test")]
     [SerializeField] bool Test = false;
 
+    [SerializeField] List<GameObject> activeBlocks;
+
     [Header("PlayerPrefs")]
     const string KEYS_CURRENT_LEVEL = "currentLevel";
 
@@ -49,23 +52,27 @@ public class LevelManager : MonoBehaviour
     private void OnEnable()
     {
         Block.OnBlockDestroyed += HandleBlockDestroyed;
-        GameEvent.OnSlotFull += HandleSlotsFull;
+        Turret.OnTurretDestroyed += HandleTurretDestroyed;
+        GameEvent.OnLevelLose += HandleLoseLevel;
 
         GameEvent.OnLevelCompleted += OnCheckLevel;
+        GameEvent.OnLevelRestart += OnHandleLevelReset;
     }
     private void OnDisable()
     {
         Block.OnBlockDestroyed -= HandleBlockDestroyed;
-        GameEvent.OnSlotFull -= HandleSlotsFull;
+        Turret.OnTurretDestroyed -= HandleTurretDestroyed;
+        GameEvent.OnLevelLose -= HandleLoseLevel;
 
         GameEvent.OnLevelCompleted -= OnCheckLevel;
+        GameEvent.OnLevelRestart -= OnHandleLevelReset;
     }
 
     void Start()
     {
         if (Test)
-            LoadLevel(_TestCurrentLevel);  
-        else    
+            LoadLevel(_TestCurrentLevel);
+        else
             LoadLevel(currentLevel);
 
         CheckMaxLevel();
@@ -76,10 +83,33 @@ public class LevelManager : MonoBehaviour
         currentLevel = PlayerPrefs.GetInt(KEYS_CURRENT_LEVEL, 0);
     }
 
-    void OnCheckLevel()
+    void ClearLevel()
     {
-        BoosterManager.Instance.CheckLevelUnlocks(currentLevel +1);
+        grid = null;
+        remainingBlocks = 0;
+
+        for (int i = activeBlocks.Count - 1; i >= 0; i--)
+        {
+            var go = activeBlocks[i];
+            if (go != null && go.activeInHierarchy)
+                LeanPool.Despawn(go);
+        }
+
+        activeBlocks.Clear();
+        TurretManager.Instance.ClearAllTurrets();
+        PlatePoolManager.Instance.ResetPlate();
     }
+
+    void OnHandleLevelReset()
+    {
+        ClearBlocks();
+        ClearLevel();
+        LoadLevel(currentLevel);
+    }
+
+    void ClearBlocks() => activeBlocks.Clear();
+
+    void OnCheckLevel() => BoosterManager.Instance.CheckLevelUnlocks(currentLevel + 1);
 
     void CompleteLevel()
     {
@@ -92,22 +122,32 @@ public class LevelManager : MonoBehaviour
 
     void LoseLevel()
     {
-        Debug.Log("Level Lose — slotlar dolu");
-        GameEvent.TriggerLevelLose();
+        Debug.Log("Level Lose");
     }
 
-    void HandleSlotsFull()
-    {
-        LoseLevel();
-    }
+    void DestroyActiveBlock(GameObject block) => activeBlocks.Remove(block);
+    void DestroyActiveTurret(GameObject turret) => TurretManager.Instance.activeTurret.Remove(turret);
+
+    void HandleLoseLevel() => LoseLevel();
 
     void HandleBlockDestroyed(Block block)
     {
+        DestroyActiveBlock(block.gameObject);
+
+        if (grid == null || grid[block.gridX, block.gridZ] != block) return;
+
         grid[block.gridX, block.gridZ] = null;
         remainingBlocks--;
 
         if (remainingBlocks <= 0)
+        {
             CompleteLevel();
+        }
+    }
+
+    void HandleTurretDestroyed(Turret turret)
+    {
+        DestroyActiveTurret(turret.gameObject);
     }
 
     public void NextLevel()
@@ -115,11 +155,12 @@ public class LevelManager : MonoBehaviour
         int nextLevel = currentLevel + 1;
         transitionScreen.ToggleTransitionScreen();
 
+        ClearLevel();
         LoadLevel(nextLevel);
 
         GameEvent.TriggerLevelChanged(nextLevel);
         UIManager.Instance.ClosePanel();
-        
+
         SaveLevel(nextLevel);
     }
 
@@ -133,10 +174,7 @@ public class LevelManager : MonoBehaviour
         Debug.Log($"Level yüklendi: {lvl} Şimdiki level: {levelList.levels[lvl].name}");
     }
 
-    void CheckMaxLevel()
-    {
-        maxLevel = levelList.levels.Length;
-    }
+    void CheckMaxLevel() => maxLevel = levelList.levels.Length;
 
     /// <summary>
     /// Play area sınırları içine sığacak şekilde grid'in hücre boyutunu hesaplar,
@@ -210,9 +248,11 @@ public class LevelManager : MonoBehaviour
                 Vector3 pos = gridComponent.GetCellCenterWorld(new Vector3Int(x, 0, y));
                 GameObject prefab = database.GetPrefab(type);
                 GameObject spawned = LeanPool.Spawn(prefab, pos, Quaternion.identity, blockContainer);
+                activeBlocks.Add(spawned);
+
                 spawned.transform.localScale = prefab.transform.localScale * currentVisualScale;
                 if (!spawned.TryGetComponent<Block>(out var _block)) continue;
-
+                
                 _block.ring = Mathf.Min(Mathf.Min(x, y), Mathf.Min(levelData.width - 1 - x, levelData.height - 1 - y));
                 _block.gridX = x;
                 _block.gridZ = y;
@@ -266,22 +306,4 @@ public class LevelManager : MonoBehaviour
         PlayerPrefs.SetInt(KEYS_CURRENT_LEVEL, currentLevel);
         PlayerPrefs.Save();
     }
-
-    //void ClearLevel() // Her level yüklediginde sahne reseti
-    //{
-    //    if (grid != null)
-    //    {
-    //        for (int y = 0; y < grid.GetLength(1); y++)
-    //        {
-    //            for (int x = 0; x < grid.GetLength(0); x++)
-    //            {
-    //                if (grid[x, y] != null)
-    //                    LeanPool.Despawn(grid[x, y].gameObject);
-    //            }
-    //        }
-    //    }
-    //    grid = null;
-
-    //    TurretManager.Instance.ClearTurrets(); // turret'lar için aynı mantık, ayrı method gerekir
-    //}
 }

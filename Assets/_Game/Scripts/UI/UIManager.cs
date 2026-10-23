@@ -29,18 +29,16 @@ public class UIManager : MonoBehaviour
     }
     private void OnEnable()
     {
-        GameEvent.OnGameLose += HandleLosePanel;
         GameEvent.OnLevelLose += HandleLosePanel;
-        GameEvent.OnGameRestart += ClosePanel;
+        GameEvent.OnLevelRestart += ClosePanel;
         GameEvent.OnLevelCompleted += HandleWinPanel;
 
 
     }
     private void OnDisable()
     {
-        GameEvent.OnGameLose -= HandleLosePanel;
         GameEvent.OnLevelLose -= HandleLosePanel;
-        GameEvent.OnGameRestart -= ClosePanel;
+        GameEvent.OnLevelRestart -= ClosePanel;
         GameEvent.OnLevelCompleted -= HandleWinPanel;
     }
 
