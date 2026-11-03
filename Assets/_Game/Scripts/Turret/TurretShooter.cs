@@ -1,4 +1,3 @@
-using DG.Tweening;
 using Lean.Pool;
 using UnityEngine;
 
@@ -6,6 +5,8 @@ using UnityEngine;
 public class TurretShooter : MonoBehaviour
 {
     [SerializeField] Turret turret;
+    [SerializeField] Projectile projectilePrefab;
+    [SerializeField] Transform firePoint;
     GridContext gridContext;
 
     private void Awake() => turret = GetComponent<Turret>();
@@ -33,13 +34,8 @@ public class TurretShooter : MonoBehaviour
     {
         turret.Shot();
         block.isShot = true;
-        var obj = LeanPool.Spawn(turret.projectilePrefab, turret.firePoint.position, Quaternion.identity);
-        obj.transform.DOMove(targetPos, turret.turretSO.projectileSpeed)
-            .OnComplete(() =>
-            {
-                LeanPool.Despawn(obj);
-                block.DestroyBlock();
-            });
+        var bullet = LeanPool.Spawn(projectilePrefab, firePoint.position, Quaternion.identity);
+        bullet.Fire(block, targetPos, turret.turretSO.projectileSpeed);
     }
 
     #region Grid iþlemleri

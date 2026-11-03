@@ -11,9 +11,7 @@ public class Turret : MonoBehaviour, IClickable
     public static event Action<Turret> OnTurretDestroyed;
 
     [Header("References")]
-    public TurretSOData turretSO;
-    public GameObject projectilePrefab;
-    public Transform firePoint;
+    public TurretSOData turretSO;    
 
     [Header("UI")]
     public int projectileMagazine;

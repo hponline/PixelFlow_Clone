@@ -101,4 +101,24 @@ public class BoosterManager : MonoBehaviour
         foreach (var b in wrapper.boosters)
             boosterData[b.type] = b;
     }
+
+    #region Debug
+
+    public void AddBooster()
+    {
+        foreach (var booster in boosterData.Values)
+            booster.count += 3;
+        Save();
+        Debug.Log("Boosterlar eklendi.");
+    }
+
+    public void ResetBooster()
+    {
+        foreach (var booster in boosterData.Values)
+            booster.count = 0;
+        Save();
+        Debug.Log("Boosterlar resetlendi.");
+    }
+
+    #endregion
 }

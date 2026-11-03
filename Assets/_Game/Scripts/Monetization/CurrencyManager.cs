@@ -60,9 +60,32 @@ public class CurrencyManager : MonoBehaviour
         if (_data.balances == null)
             _data.balances = new int[count];
         else if (_data.balances.Length != count)
-            Array.Resize(ref _data.balances, count); // Yeni eleman eklenince bozulmamasý için
+            Array.Resize(ref _data.balances, count);
+    }
+
+    #region Debug
+
+    [Button]
+    public void DebugAddCoin() => Add(CurrencyType.Coin, 5000);
+
+    [Button]
+    public void DebugResetCoin()
+    {
+        _data.balances[(int)CurrencyType.Coin] = 0;
+        Commit(CurrencyType.Coin);
     }
 
     [Button]
-    void DebugAddCoin() => Add(CurrencyType.Coin, 5000);
+    public void DebugAddBooster()
+    {
+        BoosterManager.Instance.AddBooster();
+    }
+        
+    [Button]
+    public void DebugResetBooster()
+    {
+        BoosterManager.Instance.ResetBooster();
+    }
+
+    #endregion
 }

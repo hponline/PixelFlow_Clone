@@ -8,7 +8,10 @@ public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance;
 
+    public int SessionId { get; private set; } // oturum eşit mi diye
+
     [SerializeField] TransitionScreen transitionScreen;
+    [SerializeField] WinPanelController winPanelController;
 
     public TileDatabase database;
     public Transform blockContainer;
@@ -85,8 +88,11 @@ public class LevelManager : MonoBehaviour
 
     void ClearLevel()
     {
+        SessionId++;
         grid = null;
         remainingBlocks = 0;
+
+        ProjectileRegistry.DespawnAll();
 
         for (int i = activeBlocks.Count - 1; i >= 0; i--)
         {
@@ -95,14 +101,15 @@ public class LevelManager : MonoBehaviour
                 LeanPool.Despawn(go);
         }
 
-        activeBlocks.Clear();
+        ClearBlocks();
         TurretManager.Instance.ClearAllTurrets();
         PlatePoolManager.Instance.ResetPlate();
+
+        Debug.Log("Clear Level");
     }
 
     void OnHandleLevelReset()
     {
-        ClearBlocks();
         ClearLevel();
         LoadLevel(currentLevel);
     }
@@ -114,9 +121,14 @@ public class LevelManager : MonoBehaviour
     void CompleteLevel()
     {
         int completedLvl = currentLevel;
-
+        var reward = LevelRewardManager.Instance.GrantLevelReward(completedLvl);
         SaveLevel(completedLvl);
-        Debug.Log("Level Win");
+        winPanelController.ShowWinPopup();
+        Debug.Log($"Level {completedLvl} Win, " +
+            $" Gold: {reward.coinReward}," +
+            $" Plate: {reward.plateReward}," +
+            $" MoveHand: {reward.moveHandReward}," +
+            $" Shuffle: {reward.shuffleReward},");
         GameEvent.TriggerLevelCompleted();
     }
 
@@ -132,10 +144,10 @@ public class LevelManager : MonoBehaviour
 
     void HandleBlockDestroyed(Block block)
     {
+        if (block.sessionId != SessionId) return; // eski oturumd
+
         DestroyActiveBlock(block.gameObject);
-
         if (grid == null || grid[block.gridX, block.gridZ] != block) return;
-
         grid[block.gridX, block.gridZ] = null;
         remainingBlocks--;
 
@@ -252,7 +264,7 @@ public class LevelManager : MonoBehaviour
 
                 spawned.transform.localScale = prefab.transform.localScale * currentVisualScale;
                 if (!spawned.TryGetComponent<Block>(out var _block)) continue;
-                
+
                 _block.ring = Mathf.Min(Mathf.Min(x, y), Mathf.Min(levelData.width - 1 - x, levelData.height - 1 - y));
                 _block.gridX = x;
                 _block.gridZ = y;

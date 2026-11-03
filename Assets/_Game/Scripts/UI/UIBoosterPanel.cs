@@ -6,10 +6,13 @@ public class UIBoosterPanel : MonoBehaviour
 {
     [SerializeField] BoosterType boosterType;
     [SerializeField] CurrencyType currencyType;
+    [SerializeField] IconType IconType;
+
     [SerializeField] TextMeshProUGUI amountTxt;
     [SerializeField] TextMeshProUGUI boosterDesp;
     [SerializeField] TextMeshProUGUI boosterAddDesp;
     [SerializeField] BoosterSO boosterSO;
+    [SerializeField] RectTransform targetFly;
 
     [SerializeField] Image boosterImage;
 
@@ -40,7 +43,17 @@ public class UIBoosterPanel : MonoBehaviour
                     amount = 1 
                 }},
             RewardSource.UIShop, boosterType.ToString());
-
+        Reward();
         UIManager.Instance.ClosePanel();
+    }
+
+    void Reward()
+    {
+        if(targetFly == null)
+        {
+            Debug.Log("Fly Target Boþ");
+            return;
+        }
+        CoinFlyEffect.Instance.FlyIcon(IconType, boosterImage.rectTransform, targetFly, 1);
     }
 }

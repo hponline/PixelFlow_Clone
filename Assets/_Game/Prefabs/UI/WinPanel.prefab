@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8664716177892423496}
   - component: {fileID: 7117207040260054233}
   m_Layer: 5
-  m_Name: GameObject
+  m_Name: Ads
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -288,7 +288,7 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
   m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
@@ -2849,6 +2849,7 @@ MonoBehaviour:
   levelTxt: {fileID: 7439818098780940522}
   rewardTxt: {fileID: 9123888637413307156}
   iconRewardTxt: {fileID: 4717106520157583775}
+  coinSpawnPoint: {fileID: 8780534831010283677}
 --- !u!1 &9173759506902395123
 GameObject:
   m_ObjectHideFlags: 0

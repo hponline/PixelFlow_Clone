@@ -1,5 +1,4 @@
 using DG.Tweening;
-using System;
 using UnityEngine;
 
 public class UIManager : MonoBehaviour
@@ -19,21 +18,16 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject boosterPlatePanel;
     [SerializeField] GameObject boosterPanel2;
     [SerializeField] GameObject boosterPanel3;
-    [SerializeField] GameObject boosterButton;
-
 
     private void Awake()
     {
         Instance = this;
-
     }
     private void OnEnable()
     {
         GameEvent.OnLevelLose += HandleLosePanel;
         GameEvent.OnLevelRestart += ClosePanel;
         GameEvent.OnLevelCompleted += HandleWinPanel;
-
-
     }
     private void OnDisable()
     {
@@ -60,10 +54,14 @@ public class UIManager : MonoBehaviour
 
         PanelPunchAnimation(targetPanel);
         targetPanel.SetActive(true);
+        GameManager.Instance.SetState(GameState.Paused);
+
     }
 
     public void ClosePanel()
     {
+        GameManager.Instance.SetState(GameState.Playing);
+
         foreach (var panel in panels)
         {
             panel.SetActive(false);
@@ -75,7 +73,7 @@ public class UIManager : MonoBehaviour
     public void PanelPunchAnimation(GameObject rectTransform)
     {
         rectTransform.transform.DOKill(true);
-        rectTransform.transform.DOPunchScale(new Vector3(0.3f, 0.3f, 0.3f), GameTags.Animation.DOTWEEN_ANIM_DURATION, 5, 1f);
+        rectTransform.transform.DOPunchScale(new Vector3(0.3f, 0.3f, 0.3f), GameTags.Animation.DOTWEEN_ANIM_DURATION, 5, 1f).SetUpdate(true);
     }
 
     #region UIButton
@@ -96,4 +94,5 @@ public class UIManager : MonoBehaviour
     }
 
     #endregion
+
 }

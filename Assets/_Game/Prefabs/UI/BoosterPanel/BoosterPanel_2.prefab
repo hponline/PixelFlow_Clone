@@ -1145,6 +1145,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UIBoosterPlate
   boosterType: 2
   currencyType: 1
+  IconType: 4
   amountTxt: {fileID: 3672666055873709467}
   boosterDesp: {fileID: 1939073445126087685}
   boosterAddDesp: {fileID: 4706249045673833965}

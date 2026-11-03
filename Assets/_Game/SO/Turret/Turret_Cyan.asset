@@ -16,4 +16,4 @@ MonoBehaviour:
   blockLayerMask:
     serializedVersion: 2
     m_Bits: 8
-  projectileSpeed: 0.175
+  projectileSpeed: 0.14

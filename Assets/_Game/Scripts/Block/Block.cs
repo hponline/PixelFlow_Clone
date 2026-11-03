@@ -8,6 +8,7 @@ public class Block : MonoBehaviour, IPoolable
     public static event Action<Block> OnBlockDestroyed;
 
     public TileType blockColor;
+    public int sessionId;
     public bool isShot = false;
     public int ring;
 
@@ -16,6 +17,9 @@ public class Block : MonoBehaviour, IPoolable
 
     [SerializeField, Range(0, 1)] float punchForce = 0.2f;
     bool isDestroying;
+    Vector3 baseScale;
+
+    private void Awake() => baseScale = transform.localScale;
 
     public void DestroyBlock()
     {
@@ -26,11 +30,12 @@ public class Block : MonoBehaviour, IPoolable
         {
             OnBlockDestroyed?.Invoke(this);
             LeanPool.Despawn(gameObject);
-        });
+        }).SetLink(gameObject, LinkBehaviour.KillOnDestroy).SetUpdate(true);
     }
 
     public void OnSpawn()
     {
+        transform.localScale = baseScale;
         isShot = false;
         isDestroying = false;
     }

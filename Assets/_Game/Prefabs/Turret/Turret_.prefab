@@ -369,8 +369,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Turret
   turretSO: {fileID: 11400000, guid: 1d4d00f23a4e954439ad16d950bd8902, type: 2}
-  projectilePrefab: {fileID: 633285130601763063, guid: 747e9320b429ac242aa86c55aea5f554, type: 3}
-  firePoint: {fileID: 8978166095894519949}
   projectileMagazine: 5
   magazineTxt: {fileID: 4794261573712484897}
   turretAttackAnimPunch: 0.4
@@ -414,6 +412,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TurretShooter
   turret: {fileID: 2329293766070656251}
+  projectilePrefab: {fileID: 7428000894249722217, guid: 747e9320b429ac242aa86c55aea5f554, type: 3}
+  firePoint: {fileID: 8978166095894519949}
 --- !u!114 &2698612013756842689
 MonoBehaviour:
   m_ObjectHideFlags: 0
