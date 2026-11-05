@@ -4132,6 +4132,7 @@ MonoBehaviour:
   shuffleTxt: {fileID: 832379970589417027}
   priceText: {fileID: 7240015654825973598}
   buyButton: {fileID: 3751144140140790661}
+  buttonRect: {fileID: 3087139139651362116}
 --- !u!1 &8218742606998080934
 GameObject:
   m_ObjectHideFlags: 0

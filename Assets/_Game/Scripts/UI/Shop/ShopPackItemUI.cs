@@ -7,6 +7,7 @@ public class ShopPackItemUI : MonoBehaviour
     [SerializeField] ShopPackData pack;
     [SerializeField] TMP_Text nameText, badgeText, goldText, livesText, plateTxt, MoveHandTxt, shuffleTxt, priceText;
     [SerializeField] Button buyButton;
+    [SerializeField] RectTransform buttonRect;
 
     private void OnEnable()
     {
@@ -30,7 +31,7 @@ public class ShopPackItemUI : MonoBehaviour
         badgeText.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(pack.badge));
         badgeText.SetText(pack.badge);
 
-        buyButton.onClick.AddListener(() => ShopManager.Instance.Buy(pack));
+        buyButton.onClick.AddListener(() => ShopManager.Instance.Buy(pack, buttonRect));
     }
 
     void RefreshPrice()
@@ -39,4 +40,6 @@ public class ShopPackItemUI : MonoBehaviour
         priceText.SetText(shop.IsReady ? shop.GetPrice(pack) : "...");
         buyButton.interactable = shop.IsReady;
     }
+
+    
 }

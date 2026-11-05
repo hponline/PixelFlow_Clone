@@ -54,6 +54,15 @@ public class UIBoosterPanel : MonoBehaviour
             Debug.Log("Fly Target Boþ");
             return;
         }
-        CoinFlyEffect.Instance.FlyIcon(IconType, boosterImage.rectTransform, targetFly, 1);
+        RewardFlyService.Instance.Play(
+            new[]
+            {
+                new RewardItem
+                {
+                    type = RewardType.Booster,
+                    booster = boosterType,
+                    amount = 1
+                }
+            }, targetFly);
     }
 }

@@ -27,12 +27,7 @@ public class LevelRewardManager : MonoBehaviour
             return null;
         }
 
-        int coins = config.coinReward * multiplier;
-        if (coins > 0) CurrencyManager.Instance.Add(CurrencyType.Coin, coins);
-
-        if (config.plateReward > 0) BoosterManager.Instance.AddBooster(BoosterType.Plate, config.plateReward);
-        if (config.moveHandReward > 0) BoosterManager.Instance.AddBooster(BoosterType.MoveHand, config.moveHandReward);
-        if (config.shuffleReward > 0) BoosterManager.Instance.AddBooster(BoosterType.Shuffle, config.shuffleReward);
+        RewardService.Instance.Grant(config.GetRewards(multiplier), RewardSource.LevelWin, level.ToString());
 
         return config;
     }

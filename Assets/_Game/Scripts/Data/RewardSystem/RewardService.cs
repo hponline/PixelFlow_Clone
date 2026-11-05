@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 
+
 public class RewardService : MonoBehaviour
 {
     public static RewardService Instance { get; private set; }

@@ -19,6 +19,8 @@ public class UIBoosterButton : MonoBehaviour
     [SerializeField] private GameObject panelPunchAnim;
     [SerializeField] Button activeButton;
     [SerializeField] Button passiveButton;
+    [SerializeField] RectTransform buttonRect;
+
 
     private void Start()
     {

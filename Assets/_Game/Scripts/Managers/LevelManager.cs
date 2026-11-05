@@ -1,5 +1,4 @@
-﻿using DG.Tweening;
-using Lean.Pool;
+﻿using Lean.Pool;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -11,7 +10,7 @@ public class LevelManager : MonoBehaviour
     public int SessionId { get; private set; } // oturum eşit mi diye
 
     [SerializeField] TransitionScreen transitionScreen;
-    [SerializeField] WinPanelController winPanelController;
+    [SerializeField] WinPanel winPanel;
 
     public TileDatabase database;
     public Transform blockContainer;
@@ -121,14 +120,12 @@ public class LevelManager : MonoBehaviour
     void CompleteLevel()
     {
         int completedLvl = currentLevel;
-        var reward = LevelRewardManager.Instance.GrantLevelReward(completedLvl);
+        var config= LevelRewardManager.Instance.GrantLevelReward(completedLvl);
         SaveLevel(completedLvl);
-        winPanelController.ShowWinPopup();
-        Debug.Log($"Level {completedLvl} Win, " +
-            $" Gold: {reward.coinReward}," +
-            $" Plate: {reward.plateReward}," +
-            $" MoveHand: {reward.moveHandReward}," +
-            $" Shuffle: {reward.shuffleReward},");
+
+        if (config != null)
+            RewardFlyService.Instance.Play(config.GetRewards(), winPanel.CoinSpawnPos);
+
         GameEvent.TriggerLevelCompleted();
     }
 

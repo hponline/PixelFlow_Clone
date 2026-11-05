@@ -18,6 +18,9 @@ public class ShopManager : MonoBehaviour
     public bool IsReady => _iap.IsReady;
     public bool IsPurchasing { get; private set; }
 
+    [SerializeField] RectTransform fallbackSpawn;
+    RectTransform _pendingFrom;
+
     void Awake()
     {
         Instance = this;
@@ -53,10 +56,11 @@ public class ShopManager : MonoBehaviour
     void HandleReady() => OnReady?.Invoke();
 
     public string GetPrice(ShopPackData pack) => _iap.GetLocalizedPrice(pack.productId);
-    public void Buy(ShopPackData pack)
+    public void Buy(ShopPackData pack, RectTransform from)
     {
         if (IsPurchasing || !_iap.IsReady) return;
         SetPurchasing(true);
+        _pendingFrom = from;
         _iap.Buy(pack.productId);
     }
 
@@ -68,7 +72,7 @@ public class ShopManager : MonoBehaviour
             return false;
         }
 
-        RewardService.Instance.Grant(pack.GetRewards(), RewardSource.IAP, productId);
+        GetReward(pack, productId);
         // Analytics: purchase eventi buradan loglanir (Firebase "purchase").
         return true;
     }
@@ -78,5 +82,17 @@ public class ShopManager : MonoBehaviour
         if (IsPurchasing == value) return;
         IsPurchasing = value;
         OnPurchasingChanged?.Invoke(value);
+    }
+
+    void GetReward(ShopPackData pack, string productId)
+    {
+        RewardService.Instance.Grant(pack.GetRewards(), RewardSource.IAP, productId);
+
+        var from = (_pendingFrom != null && _pendingFrom.gameObject.activeInHierarchy)
+            ? _pendingFrom
+            : fallbackSpawn;
+
+        RewardFlyService.Instance.Play(pack.GetRewards(), from);
+        _pendingFrom = null;
     }
 }

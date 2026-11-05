@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class WinPanel : MonoBehaviour
 {
@@ -8,6 +9,12 @@ public class WinPanel : MonoBehaviour
     [SerializeField] TextMeshProUGUI iconRewardTxt;
     [SerializeField] RectTransform coinSpawnPoint;
     public RectTransform CoinSpawnPos => coinSpawnPoint;
+
+    private void OnEnable()
+    {
+        UIManager.Instance.PanelPunchAnimation(this.gameObject);
+        Show(LevelRewardManager.Instance.GetCoinReward(LevelManager.Instance.CurrentLevel));
+    }
 
     void HandleLevelChanged()
     {
@@ -36,7 +43,7 @@ public class WinPanel : MonoBehaviour
     {
         int coinReward = LevelRewardManager.Instance.GetCoinReward(LevelManager.Instance.CurrentLevel);
         CurrencyManager.Instance.Add(CurrencyType.Coin, coinReward);
-        CoinCounterUI.Instance.PlayGain(coinReward, coinSpawnPoint, NextLevelButton);
+        //CoinCounterUI.Instance.PlayGain(coinReward, coinSpawnPoint, NextLevelButton);
         //NextLevelButton();
         // x2 reklam reward button
     }
