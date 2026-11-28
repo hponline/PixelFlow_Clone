@@ -54,7 +54,6 @@ public class LevelManager : MonoBehaviour
     private void OnEnable()
     {
         Block.OnBlockDestroyed += HandleBlockDestroyed;
-        Turret.OnTurretDestroyed += HandleTurretDestroyed;
         GameEvent.OnLevelLose += HandleLoseLevel;
 
         GameEvent.OnLevelCompleted += OnCheckLevel;
@@ -63,7 +62,6 @@ public class LevelManager : MonoBehaviour
     private void OnDisable()
     {
         Block.OnBlockDestroyed -= HandleBlockDestroyed;
-        Turret.OnTurretDestroyed -= HandleTurretDestroyed;
         GameEvent.OnLevelLose -= HandleLoseLevel;
 
         GameEvent.OnLevelCompleted -= OnCheckLevel;
@@ -85,9 +83,11 @@ public class LevelManager : MonoBehaviour
         currentLevel = PlayerPrefs.GetInt(KEYS_CURRENT_LEVEL, 0);
     }
 
+    void IncreaseSessionId() => SessionId++;
+
     void ClearLevel()
     {
-        SessionId++;
+        IncreaseSessionId();
         grid = null;
         remainingBlocks = 0;
 
@@ -103,7 +103,6 @@ public class LevelManager : MonoBehaviour
         ClearBlocks();
         TurretManager.Instance.ClearAllTurrets();
         PlatePoolManager.Instance.ResetPlate();
-
         Debug.Log("Clear Level");
     }
 
@@ -120,7 +119,7 @@ public class LevelManager : MonoBehaviour
     void CompleteLevel()
     {
         int completedLvl = currentLevel;
-        var config= LevelRewardManager.Instance.GrantLevelReward(completedLvl);
+        var config = LevelRewardManager.Instance.GrantLevelReward(completedLvl);
         SaveLevel(completedLvl);
 
         if (config != null)
@@ -135,13 +134,12 @@ public class LevelManager : MonoBehaviour
     }
 
     void DestroyActiveBlock(GameObject block) => activeBlocks.Remove(block);
-    void DestroyActiveTurret(GameObject turret) => TurretManager.Instance.activeTurret.Remove(turret);
 
     void HandleLoseLevel() => LoseLevel();
 
     void HandleBlockDestroyed(Block block)
     {
-        if (block.sessionId != SessionId) return; // eski oturumd
+        if (block.sessionId != SessionId) return; // eski oturum
 
         DestroyActiveBlock(block.gameObject);
         if (grid == null || grid[block.gridX, block.gridZ] != block) return;
@@ -154,19 +152,15 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    void HandleTurretDestroyed(Turret turret)
-    {
-        DestroyActiveTurret(turret.gameObject);
-    }
-
     public void NextLevel()
     {
         int nextLevel = currentLevel + 1;
-        transitionScreen.ToggleTransitionScreen();
+        //transitionScreen.ToggleTransitionScreen(); // ?? yeni loading ekranı entegre et!!!
 
-        ClearLevel();
+        //StartCoroutine(GameManager.Instance.NextLevel());
+        GameManager.Instance.SetState(GameState.Playing);
+        ClearLevel();        
         LoadLevel(nextLevel);
-
         GameEvent.TriggerLevelChanged(nextLevel);
         UIManager.Instance.ClosePanel();
 
@@ -280,7 +274,9 @@ public class LevelManager : MonoBehaviour
         TurretManager.Instance.SetGridContext(gridContext);
 
         if (levelData.turrets != null && levelData.turrets.Length > 0)
+        {
             SpawnTurretsFromData(levelData.turrets);
+        }
     }
 
     void SpawnTurretsFromData(TurretLinkData[] turretDataArray)

@@ -134,7 +134,7 @@ public class Plate : MonoBehaviour
                         ResetPose();
                         visual.localRotation = visualStartLocalRot;
                         platePool.ReturnPlate(this);
-                    });
+                    }).SetUpdate(true);
     }
 
     void KillTween()

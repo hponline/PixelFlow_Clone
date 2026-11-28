@@ -3,11 +3,13 @@ using Dreamteck.Splines;
 using Lean.Pool;
 using System;
 using System.Collections.Generic;
-using DG.Tweening;
+using NaughtyAttributes;
 
 public class TurretManager : MonoBehaviour
 {
     public static TurretManager Instance;
+
+    public event Action OnTurretSpeedChanged;
 
     [SerializeField] SplineComputer spline;
 
@@ -16,13 +18,15 @@ public class TurretManager : MonoBehaviour
     [SerializeField] Turret[] turretPrefabs;
     [SerializeField] Transform turretContainer;
     [SerializeField] float boostedSpeed = 10f;
-    [SerializeField] int lowTurretThreshold = 5;
+    [SerializeField, Range(0, 10)] int lowTurretThreshold = 5;
+
+    [SerializeField] private int initialTurretCount;
+    [SerializeField] private bool isSpeedBoosted;
 
     GridContext gridContext;
 
     [SerializeField] List<Turret> turretLocks = new();
     public List<GameObject> activeTurret = new();
-    public Action OnWaitRestart;
 
     void Awake()
     {
@@ -32,16 +36,39 @@ public class TurretManager : MonoBehaviour
     {
         GameEvent.OnLevelChanged += OnHandleTurretLocks;
         GameEvent.OnLevelCompleted += ClearLocksTurretList;
+        GameEvent.OnLevelChanged += HandleResetActiveTurret;
+
+        Turret.OnTurretDestroyed += HandleTurretDestroyed;
+
     }
     private void OnDisable()
     {
         GameEvent.OnLevelChanged -= OnHandleTurretLocks;
         GameEvent.OnLevelCompleted -= ClearLocksTurretList;
+        GameEvent.OnLevelChanged -= HandleResetActiveTurret;
+
+        Turret.OnTurretDestroyed -= HandleTurretDestroyed;
     }
 
     private void Start()
     {
         TurretLocks();
+        ResetActiveTurret();
+    }
+
+    void HandleResetActiveTurret(int value) => ResetActiveTurret();
+
+
+    void ResetActiveTurret()
+    {
+        isSpeedBoosted = false;
+        initialTurretCount = activeTurret.Count;
+    }
+
+    [Button]
+    public void TurretSpeed()
+    {
+        OnTurretSpeedChanged?.Invoke();
     }
 
     public Turret SpawnTurretWithAmmo(TileType color, int ammo, TurretUnlockState state)
@@ -57,7 +84,6 @@ public class TurretManager : MonoBehaviour
 
         turret.enabled = false;
         TurretInventory.Instance.AddTurret(turret.gameObject);
-
         return turret;
     }
 
@@ -81,7 +107,7 @@ public class TurretManager : MonoBehaviour
             var go = activeTurret[i];
             if (go == null) continue;
 
-            if (go.TryGetComponent(out Turret t)) 
+            if (go.TryGetComponent(out Turret t))
                 t.ResetForRestart();
 
             go.transform.SetParent(turretContainer);
@@ -90,8 +116,31 @@ public class TurretManager : MonoBehaviour
 
         activeTurret.Clear();
         turretLocks.Clear();
-        TurretInventory.Instance.Clear(); 
-        TurretSlotManager.Instance.Clear();   
+        TurretInventory.Instance.Clear();
+        TurretSlotManager.Instance.Clear();
+        isSpeedBoosted = false;
+    }
+
+    void RemoveActiveTurret(GameObject turret)
+    {
+        activeTurret.Remove(turret);
+        CheckSpeedBoost();
+    }
+
+    void HandleTurretDestroyed(Turret turret)
+    {
+        RemoveActiveTurret(turret.gameObject);
+    }
+
+    void CheckSpeedBoost()
+    {
+        int currentTurret = initialTurretCount / lowTurretThreshold;
+        if (!isSpeedBoosted && activeTurret.Count <= currentTurret)
+        {
+            Debug.Log("boost");
+            isSpeedBoosted = true;
+            TurretSpeed();
+        }
     }
 
     void ClearLocksTurretList()
@@ -131,15 +180,8 @@ public class TurretManager : MonoBehaviour
             return;
         }
         turret.enabled = false;
-
-        int totalTurrets = TurretInventory.Instance.CheckTotalTurrets();
-        if (totalTurrets <= lowTurretThreshold)
-        {
-            plate.Init(spline, boostedSpeed, turret, plateManager, onComplete);
-            return;
-        }
-        else
-            plate.Init(spline, speed, turret, plateManager, onComplete);
+        float currentSpeed = isSpeedBoosted ? boostedSpeed : speed;
+        plate.Init(spline, currentSpeed, turret, plateManager, onComplete);
     }
 
     public bool HasFreePlates(int count)

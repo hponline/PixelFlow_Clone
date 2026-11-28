@@ -45,9 +45,7 @@ public class TurretLink : MonoBehaviour
 
     public void Clear()
     {
-        linkedTurret = null;
-        linkedTurretLink = null;
+        Unlink();
         WaitingForDespawn = false;
-        OnLinkChanged?.Invoke(false);
     }
 }

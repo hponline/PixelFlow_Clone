@@ -5,13 +5,13 @@ using TMPro;
 using System;
 
 [RequireComponent(typeof(Collider))]
-public class Turret : MonoBehaviour, IClickable
+public class Turret : MonoBehaviour, IClickable, IPoolable
 {
     public event Action<TurretState, TurretState> OnStateChanged;
     public static event Action<Turret> OnTurretDestroyed;
 
     [Header("References")]
-    public TurretSOData turretSO;    
+    public TurretSOData turretSO;
 
     [Header("UI")]
     public int projectileMagazine;
@@ -25,22 +25,29 @@ public class Turret : MonoBehaviour, IClickable
     Collider _collider;
     TurretLink turretLink;
     TurretShooter turretShooter;
+    TurretHighlight turretHighlight;
     TurretMaterial turretMaterial;
     TurretAnimController turretAnimController;
     Vector3 defaultScale;
 
     [SerializeField] TurretState currentState;
     public void SetPlate(Plate plate) => currentPlate = plate;
-    public void SetClickable(bool state) => _collider.enabled = state;
+    public void SetClickable(bool state)
+    {
+        if (_collider == null) return;
+        _collider.enabled = state;
+    }
     public bool HasLink => turretLink != null && turretLink.HasLink;
     public Turret LinkedTurret => turretLink?.LinkedTurret;
     public TurretState CurrentState => currentState;
+
 
     private void Awake()
     {
         _collider = GetComponent<Collider>();
         turretLink = GetComponent<TurretLink>();
         turretShooter = GetComponent<TurretShooter>();
+        turretHighlight = GetComponent<TurretHighlight>();
         turretMaterial = GetComponent<TurretMaterial>();
         turretAnimController = GetComponent<TurretAnimController>();
 
@@ -60,7 +67,7 @@ public class Turret : MonoBehaviour, IClickable
 
     private void Update()
     {
-        if (currentState == TurretState.OnPlate)
+        if (currentState == TurretState.OnPlate && GameManager.Instance.CanPlay())
             turretShooter.TryShoot();
     }
 
@@ -150,9 +157,8 @@ public class Turret : MonoBehaviour, IClickable
         seq.SetLink(gameObject, LinkBehaviour.KillOnDisable);
         seq.OnComplete(() =>
         {
-            OnTurretDestroyed?.Invoke(this);
             LeanPool.Despawn(this);
-        });
+        }).SetUpdate(true);
     }
 
     public void SendToSlot()
@@ -228,7 +234,7 @@ public class Turret : MonoBehaviour, IClickable
 
     void TurretSelectAnim()
     {
-        transform.DOKill();
+        transform.DOKill(true);
         transform.localScale = defaultScale;
         turretMaterial.TurretUnlock();
         transform.DOPunchScale(Vector3.one * 0.3f, animDuration).SetLink(gameObject, LinkBehaviour.KillOnDisable)
@@ -249,7 +255,7 @@ public class Turret : MonoBehaviour, IClickable
         if (BoosterSelectionManager.Instance.IsSelecting)
         {
             if (currentState == TurretState.InInventory)
-            BoosterSelectionManager.Instance.TrySelectTurret(this);
+                BoosterSelectionManager.Instance.TrySelectTurret(this);
 
             return;
         }
@@ -258,5 +264,17 @@ public class Turret : MonoBehaviour, IClickable
             return;
 
         SendLinkTurret();
+    }
+
+    public void OnSpawn()
+    {
+    }
+
+    public void OnDespawn()
+    {
+        transform.DOKill();
+        turretLink.Clear();
+        OnTurretDestroyed?.Invoke(this);
+        turretHighlight.SetHighlighted(false);
     }
 }

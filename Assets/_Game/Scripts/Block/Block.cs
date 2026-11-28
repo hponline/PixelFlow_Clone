@@ -24,6 +24,7 @@ public class Block : MonoBehaviour, IPoolable
     public void DestroyBlock()
     {
         if (isDestroying) return;
+        if (sessionId != LevelManager.Instance.SessionId) return;
         isDestroying = true;
 
         transform.DOPunchScale(Vector3.one * punchForce, GameTags.Animation.DOTWEEN_BLOCK_DEAD_DURATION).SetEase(Ease.InBack).OnComplete(() =>
@@ -38,6 +39,7 @@ public class Block : MonoBehaviour, IPoolable
         transform.localScale = baseScale;
         isShot = false;
         isDestroying = false;
+        sessionId = LevelManager.Instance.SessionId;
     }
 
     public void OnDespawn()

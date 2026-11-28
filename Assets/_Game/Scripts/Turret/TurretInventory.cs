@@ -37,19 +37,25 @@ public class TurretInventory : MonoBehaviour
     {
         GameEvent.OnLevelRestart -= CacheComponents;
         GameEvent.OnLevelChanged -= OnHandleCacheComponents;
-    }
+    }    
 
     public void Clear()
     {
-        foreach (var item in rays)
-            item.Clear();
+        foreach (var ray in rays)
+            ray.Clear();
 
-        foreach (var list in turretCache)
-            foreach (var item in list)
-                RemoveTurret(item.gameObject);
+        currentRayIndex = 0;
+
+        turretCache = new List<List<Turret>>();
+        highlightCache = new List<List<TurretHighlight>>();
+        foreach (var _ in rayStartPoints)
+        {
+            turretCache.Add(new List<Turret>());
+            highlightCache.Add(new List<TurretHighlight>());
+        }
     }
 
-    public int CheckTotalTurrets()
+    public int CheckTotalTurrets() // spline ý hýzlandýr burayý sil
     {
         int total = 0;
 
@@ -82,7 +88,7 @@ public class TurretInventory : MonoBehaviour
             foreach (var turretObj in ray)
             {
                 turretRow.Add(turretObj.GetComponent<Turret>());
-                highlightRow.Add(turretObj.GetComponentInChildren<TurretHighlight>());
+                highlightRow.Add(turretObj.GetComponent<TurretHighlight>());
             }
 
             turretCache.Add(turretRow);

@@ -21,6 +21,11 @@ public class PlatePoolManager : MonoBehaviour
     [Header("UI")]
     [SerializeField] int maxPlate = 5;
     [SerializeField] int currentPlate;
+
+    [Header("Turret")]
+    [SerializeField] float currentPlateSpeed;
+    [SerializeField] float basePlateSpeed = 5f;
+    [SerializeField] float boostPlateSpeed = 10f;
  
     public int CurrentPlate => currentPlate;
     public int MaxPlate => maxPlate;
@@ -33,6 +38,17 @@ public class PlatePoolManager : MonoBehaviour
         RefreshPositions();
     }
 
+    private async void OnEnable()
+    {
+        await Awaitable.NextFrameAsync();
+
+        TurretManager.Instance.OnTurretSpeedChanged += BoostAllPlates;
+    }
+    private void OnDisable()
+    {
+        TurretManager.Instance.OnTurretSpeedChanged -= BoostAllPlates;
+    }
+
     private void Awake()
     {
         Instance = this;
@@ -43,6 +59,21 @@ public class PlatePoolManager : MonoBehaviour
 
         currentPlate = count;
         RefreshPositions();
+    }
+
+    public void ResetPlateSpeed()
+    {
+        currentPlateSpeed = basePlateSpeed;
+    }
+
+    public void BoostAllPlates()
+    {
+        currentPlateSpeed = boostPlateSpeed;
+
+        foreach (var plate in plateList)
+        {
+            plate.follower.followSpeed = currentPlateSpeed;
+        }
     }
 
     public bool TryGetPlate(out Plate plate)
@@ -122,6 +153,7 @@ public class PlatePoolManager : MonoBehaviour
             availablePlates.Add(p);
         }
         currentPlate = availablePlates.Count;
+        ResetPlateSpeed();
         RefreshPositions();
         GameEvent.TriggerPlateChanged();
     }

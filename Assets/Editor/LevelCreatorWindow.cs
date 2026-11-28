@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -33,9 +33,9 @@ public class LevelCreatorWindow : EditorWindow
     List<int> bulletPresets = new() { 20, 40 };
     int newPresetValue = 30;
 
-    // --- Turret taslakları / linkleme ---
+    // --- Turret taslakları / board ---
     List<TurretDraft> turretDrafts;
-    int selectedDraftIndex = -1;
+    readonly TurretBoardView turretBoard = new();
 
     // --- Export ---
     string exportFolder = "Assets/_Game/Levels";
@@ -122,7 +122,7 @@ public class LevelCreatorWindow : EditorWindow
 
         // Grid değiştiği için eski turret planı artık geçersiz — kullanıcı yeniden üretmeli
         turretDrafts = null;
-        selectedDraftIndex = -1;
+        turretBoard.Reset();
     }
 
     #endregion
@@ -222,95 +222,16 @@ public class LevelCreatorWindow : EditorWindow
     void GenerateShooters()
     {
         turretDrafts = TurretDistributionPlanner.Plan(tileCounts, bulletPresets);
-        selectedDraftIndex = -1;
+        turretBoard.Reset();
     }
 
     #endregion
 
-    #region Turret List / Linking
+    #region Turret Board
 
     void DrawTurretListSection()
     {
-        if (turretDrafts == null) return;
-
-        EditorGUILayout.LabelField($"Turretler ({turretDrafts.Count})", EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("Linklemek için bir turret'a, sonra linklenecek diğerine tıkla.", MessageType.None);
-
-        for (int i = 0; i < turretDrafts.Count; i++)
-        {
-            var draft = turretDrafts[i];
-
-            EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-
-            Rect swatchRect = GUILayoutUtility.GetRect(16, 16, GUILayout.Width(16));
-            EditorGUI.DrawRect(swatchRect, GetPreviewColor(draft.Color));
-
-            EditorGUILayout.LabelField($"#{draft.Id}  {draft.Color}  ammo:{draft.Ammo}", GUILayout.Width(180));
-
-            string lockLabel = draft.State == TurretUnlockState.Locked ? "Locked" : "Unlocked";
-            GUI.backgroundColor = draft.State == TurretUnlockState.Locked ? Color.red : Color.white;
-            if (GUILayout.Button(lockLabel, GUILayout.Width(70)))
-                draft.State = draft.State == TurretUnlockState.Locked
-                    ? TurretUnlockState.Unlocked
-                    : TurretUnlockState.Locked;
-            GUI.backgroundColor = Color.white;
-
-            if (draft.LinkedTo != -1)
-            {
-                EditorGUILayout.LabelField($"↔ #{draft.LinkedTo}", GUILayout.Width(60));
-                if (GUILayout.Button("Unlink", GUILayout.Width(60)))
-                    UnlinkDraft(draft.Id);
-            }
-            else
-            {
-                string label = selectedDraftIndex == i ? "Seçili (iptal için tekrar tıkla)" : "Link";
-                if (GUILayout.Button(label))
-                    OnTurretRowClicked(i);
-            }
-
-            EditorGUILayout.EndHorizontal();
-        }
-    }
-
-    void OnTurretRowClicked(int index)
-    {
-        if (selectedDraftIndex == -1)
-        {
-            selectedDraftIndex = index;
-        }
-        else if (selectedDraftIndex == index)
-        {
-            selectedDraftIndex = -1;
-        }
-        else
-        {
-            LinkDrafts(selectedDraftIndex, index);
-            selectedDraftIndex = -1;
-        }
-    }
-
-    void LinkDrafts(int indexA, int indexB)
-    {
-        var draftA = turretDrafts[indexA];
-        var draftB = turretDrafts[indexB];
-
-        if (draftA.LinkedTo != -1) UnlinkDraft(draftA.Id);
-        if (draftB.LinkedTo != -1) UnlinkDraft(draftB.Id);
-
-        draftA.LinkedTo = draftB.Id;
-        draftB.LinkedTo = draftA.Id;
-    }
-
-    void UnlinkDraft(int id)
-    {
-        var draft = turretDrafts.FirstOrDefault(d => d.Id == id);
-        if (draft == null) return;
-
-        int partnerId = draft.LinkedTo;
-        draft.LinkedTo = -1;
-
-        var partner = turretDrafts.FirstOrDefault(d => d.Id == partnerId);
-        if (partner != null) partner.LinkedTo = -1;
+        turretBoard.Draw(turretDrafts, GetPreviewColor, this);
     }
 
     #endregion

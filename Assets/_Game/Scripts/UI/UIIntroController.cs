@@ -16,6 +16,7 @@ public class UIIntroController : MonoBehaviour
     Vector3 startTopSidePos;
     Vector3 startBotSidePos;
 
+    Sequence seq;
 
     private void Awake()
     {
@@ -28,20 +29,15 @@ public class UIIntroController : MonoBehaviour
         Show();
     }
 
-    void Show()
+    void Show() => Play(topSideTargetY, botSideTargetY);
+    void Hide() => Play(startTopSidePos, startBotSidePos);
+
+    void Play(Vector2 topTarget, Vector2 botTarget)
     {
-        Sequence seq = DOTween.Sequence();
-
-        seq.Join(topSide.DOAnchorPos(topSideTargetY, duration)).SetEase(ease);
-        seq.Join(botSide.DOAnchorPos(botSideTargetY, duration)).SetEase(ease);
-    }
-
-    void Hide()
-    {
-        Sequence seq = DOTween.Sequence();
-
-        seq.Join(topSide.DOAnchorPos(startTopSidePos, duration)).SetEase(ease);
-        seq.Join(botSide.DOAnchorPos(startBotSidePos, duration)).SetEase(ease);
+        seq?.Kill();
+        seq = DOTween.Sequence().SetLink(gameObject);
+        seq.Join(topSide.DOAnchorPos(topTarget, duration).SetEase(ease));
+        seq.Join(botSide.DOAnchorPos(botTarget, duration).SetEase(ease));
     }
 
     public void ShowPanel(bool open)
