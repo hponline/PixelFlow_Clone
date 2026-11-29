@@ -8,6 +8,8 @@ public class TurretLinkVisual : MonoBehaviour
 
     [SerializeField] Vector3 offset = new Vector3(0, 0.2f, 0);
 
+    Vector3 _lastA, _lastB;
+
     private void Awake()
     {
         lr = GetComponent<LineRenderer>();
@@ -16,7 +18,11 @@ public class TurretLinkVisual : MonoBehaviour
         lr.enabled = false;
     }
 
-    private void OnEnable() => link.OnLinkChanged += HandleLinkChanged;
+    private void OnEnable()
+    {
+        link.OnLinkChanged += HandleLinkChanged;
+        _lastA = _lastB = new Vector3(float.NaN, float.NaN, float.NaN);
+    }
     private void OnDisable() => link.OnLinkChanged -= HandleLinkChanged;
 
     private void HandleLinkChanged(bool hasLink)
@@ -26,10 +32,16 @@ public class TurretLinkVisual : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (!lr.enabled) return;
-        if (link.LinkedTurret == null) return;
+        var other = link.LinkedTurret;
+        if (!lr.enabled || other.LinkedTurret == null) return;
+        Vector3 a = transform.position + offset;
+        Vector3 b = other.transform.position + offset;
 
-        lr.SetPosition(0, transform.position + offset);
-        lr.SetPosition(1, link.LinkedTurret.transform.position + offset);
+        if ((a - _lastA).sqrMagnitude < 1e-6f && (b - _lastB).sqrMagnitude < 1e-6f) return;
+        _lastA = a;
+        _lastB = b;
+        lr.SetPosition(0, a);
+        lr.SetPosition(1, b);
+
     }
 }

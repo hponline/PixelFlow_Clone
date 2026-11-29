@@ -4,6 +4,7 @@ using UnityEngine;
 public class FpsDebug : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI fpsText;
+    [SerializeField] TextMeshProUGUI activeBlockText;
 
     float _fpsTimer;
     int _fpsFrames;
@@ -13,7 +14,13 @@ public class FpsDebug : MonoBehaviour
     static void InitFrameRate()
     {
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = -1;
+        //Application.targetFrameRate = -1;
+
+        int refreshRate = Mathf.RoundToInt(
+    (float)Screen.currentResolution.refreshRateRatio.value
+);
+
+        Application.targetFrameRate = refreshRate;
     }
 
     void Update()
@@ -26,6 +33,7 @@ public class FpsDebug : MonoBehaviour
         _fpsFrames++;
         _fpsTimer += Time.unscaledDeltaTime;
 
+        activeBlockText.SetText("Block: {0}", LevelManager.Instance.ActiveBlocksCount);
         if (_fpsTimer < 0.5f) return;
 
         int fps = Mathf.RoundToInt(_fpsFrames / _fpsTimer);

@@ -45,6 +45,8 @@ public class LevelManager : MonoBehaviour
     [Header("PlayerPrefs")]
     const string KEYS_CURRENT_LEVEL = "currentLevel";
 
+    public int ActiveBlocksCount => activeBlocks.Count;
+
     private void Awake()
     {
         Instance = this;

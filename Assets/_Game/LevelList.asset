@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: LevelList
   m_EditorClassIdentifier: Assembly-CSharp::LevelList
   levels:
+  - {fileID: 4900000, guid: 3398c3fa4a5ba2c47bb44d1d329180f0, type: 3}
+  - {fileID: 4900000, guid: 86e804eb10020b44a84a4b0f03761922, type: 3}
   - {fileID: 4900000, guid: 7f7f0ea8b1844ef43a838e65c6915888, type: 3}
   - {fileID: 4900000, guid: 532c27b82ee8d3b498aa97d5df100218, type: 3}
   - {fileID: 4900000, guid: 352ab5865ba757749a669e5091ac6a9f, type: 3}
