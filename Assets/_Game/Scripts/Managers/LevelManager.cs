@@ -1,4 +1,5 @@
 ﻿using Lean.Pool;
+using NaughtyAttributes;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -105,6 +106,8 @@ public class LevelManager : MonoBehaviour
         PlatePoolManager.Instance.ResetPlate();
         Debug.Log("Clear Level");
     }
+
+
 
     void OnHandleLevelReset()
     {

@@ -1,0 +1,61 @@
+{
+    "width": 5,
+    "height": 5,
+    "tiles": [
+        5,
+        2,
+        5,
+        2,
+        5,
+        3,
+        3,
+        3,
+        3,
+        3,
+        5,
+        5,
+        2,
+        5,
+        5,
+        5,
+        5,
+        6,
+        5,
+        5,
+        5,
+        3,
+        5,
+        3,
+        5
+    ],
+    "turrets": [
+        {
+            "id": 0,
+            "color": 6,
+            "ammo": 1,
+            "linkedTo": -1,
+            "state": 0
+        },
+        {
+            "id": 1,
+            "color": 5,
+            "ammo": 14,
+            "linkedTo": -1,
+            "state": 0
+        },
+        {
+            "id": 2,
+            "color": 3,
+            "ammo": 7,
+            "linkedTo": -1,
+            "state": 0
+        },
+        {
+            "id": 3,
+            "color": 2,
+            "ammo": 3,
+            "linkedTo": -1,
+            "state": 0
+        }
+    ]
+}

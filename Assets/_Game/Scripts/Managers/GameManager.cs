@@ -49,8 +49,8 @@ public class GameManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = fpscount;
+        //QualitySettings.vSyncCount = 0;
+        //Application.targetFrameRate = fpscount;
 
         Time.timeScale = 0.0f;              //Loading/MainMenu'de oyun donuk (1 → 0)
         //Time.timeScale = 1.0f;

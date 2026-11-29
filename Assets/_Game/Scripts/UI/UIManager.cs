@@ -1,5 +1,4 @@
 using DG.Tweening;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,10 +25,6 @@ public class UIManager : MonoBehaviour
     [SerializeField] GameObject boosterPanel2;
     [SerializeField] GameObject boosterPanel3;
 
-    [Header("FpsPanels")]
-    [SerializeField] TextMeshProUGUI fpsCounter;
-
-
     GameObject _pausePopup;
 
     private void Awake()
@@ -45,11 +40,6 @@ public class UIManager : MonoBehaviour
     {
         GameManager.Instance.OnStateChanged -= ApplyState;
         GameManager.Instance.OnLoadingProgress -= SetLoadingProgress;
-    }
-
-    private void Update()
-    {
-        ShowFpsCount();
     }
 
     void ApplyState(GameState state)
@@ -152,10 +142,4 @@ public class UIManager : MonoBehaviour
     }
 
     #endregion
-
-    void ShowFpsCount()
-    {
-        float fps = 1f / Time.deltaTime;
-        fpsCounter.SetText("FPS: {0}", Mathf.RoundToInt(fps));
-    }
 }
