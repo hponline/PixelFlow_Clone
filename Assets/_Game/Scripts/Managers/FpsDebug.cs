@@ -1,29 +1,41 @@
+using TMPro;
 using UnityEngine;
 
 public class FpsDebug : MonoBehaviour
 {
-    float _smoothDt;
+    [SerializeField] TextMeshProUGUI fpsText;
+
+    float _fpsTimer;
+    int _fpsFrames;
+    int _lastFps = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void InitFrameRate()
     {
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = 80;
+        Application.targetFrameRate = -1;
     }
 
     void Update()
     {
-        _smoothDt = Mathf.Lerp(_smoothDt, Time.unscaledDeltaTime, 0.05f);
+        UpdateFpsCounter();
     }
 
-    void OnGUI()
+    void UpdateFpsCounter()
     {
-        var style = new GUIStyle(GUI.skin.label) { fontSize = 40 };
-        GUI.Label(new Rect(20, 80, 1000, 200),
-            $"FPS: {1f / _smoothDt:F0}\n" +
-            $"ms: {_smoothDt * 1000f:F1}\n" +
-            $"target: {Application.targetFrameRate}\n" +
-            $"vsync: {QualitySettings.vSyncCount}",
-            style);
+        _fpsFrames++;
+        _fpsTimer += Time.unscaledDeltaTime;
+
+        if (_fpsTimer < 0.5f) return;
+
+        int fps = Mathf.RoundToInt(_fpsFrames / _fpsTimer);
+        _fpsFrames = 0;
+        _fpsTimer = 0f;
+
+        if (fps != _lastFps)
+        {
+            _lastFps = fps;
+            fpsText.SetText("FPS: {0}", fps);
+        }
     }
 }

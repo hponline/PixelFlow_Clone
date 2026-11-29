@@ -12,27 +12,37 @@ public class UILifeCount : MonoBehaviour
     [SerializeField] private GameObject unlimitedIcon;
     [SerializeField] private TextMeshProUGUI unlimitedTimerTxt;
 
+    enum LifeUiState { None, Timer, Full, Unlimited }
+
+    LifeUiState _state = LifeUiState.None;
+    int _lastSec = -1;
+
     Coroutine _unlimitedCoroutine;
+    LifeManager _lifeManager;
 
-    void Start()
+    private void OnEnable()
     {
-        LifeManager.Instance.OnLifeChanged += UpdateLifeText;
-        LifeManager.Instance.OnUnLimitedLivesActivited += StartUnlimitedUI;
-        LifeManager.Instance.OnUnlimitedLivesExpired += StopUnlimitedUI;
+        _lifeManager = LifeManager.Instance;
+        _state = LifeUiState.None;
+        _lastSec = -1;
 
-        UpdateLifeText(LifeManager.Instance.CurrentLife);
+        _lifeManager.OnLifeChanged += UpdateLifeText;
+        _lifeManager.OnUnLimitedLivesActivited += StartUnlimitedUI;
+        _lifeManager.OnUnlimitedLivesExpired += StopUnlimitedUI;
 
-        if (LifeManager.Instance.IsUnLimitedLives)
-            StartUnlimitedUI(LifeManager.Instance.UnlimitedLivesExpiry);
+        UpdateLifeText(_lifeManager.CurrentLife);
+
+        if (_lifeManager.IsUnLimitedLives)
+            StartUnlimitedUI(_lifeManager.UnlimitedLivesExpiry);
         else
-            StopUnlimitedUI();
+            StopUnlimitedUI();        
     }
 
-    void OnDestroy()
+    void OnDisable()
     {
-        LifeManager.Instance.OnLifeChanged -= UpdateLifeText;
-        LifeManager.Instance.OnUnLimitedLivesActivited -= StartUnlimitedUI;
-        LifeManager.Instance.OnUnlimitedLivesExpired -= StopUnlimitedUI;
+        _lifeManager.OnLifeChanged -= UpdateLifeText;
+        _lifeManager.OnUnLimitedLivesActivited -= StartUnlimitedUI;
+        _lifeManager.OnUnlimitedLivesExpired -= StopUnlimitedUI;
     }
 
     private void UpdateLifeText(int currentLife)
@@ -43,32 +53,57 @@ public class UILifeCount : MonoBehaviour
 
     void Update()
     {
-        // Unlimited aktifken normal timer çalışmaz
-        if (LifeManager.Instance.IsUnLimitedLives)
+        LifeUiState state =
+            _lifeManager.IsUnLimitedLives ? LifeUiState.Unlimited :
+            _lifeManager.IsFull ? LifeUiState.Full :
+            LifeUiState.Timer;
+
+        // Durum değiştiyse SetActive'leri bir kez uygula
+        if (state != _state)
         {
-            lifeAmountText.gameObject.SetActive(false);
-            lifeTimerFullTxt.SetActive(false);
-            lifeTimerCountTxt.gameObject.SetActive(false);
-            return;
+            _state = state;
+            _lastSec = -1;          // geri sayım metni yeniden yazılsın
+            ApplyState(state);
         }
 
-        if (LifeManager.Instance.IsFull)
-        {
-            lifeTimerFullTxt.SetActive(true);
-            lifeTimerCountTxt.gameObject.SetActive(false);
-            return;
-        }
+        // Sadece geri sayım durumunda timer lazım
+        if (state != LifeUiState.Timer) return;
 
-        lifeAmountText.gameObject.SetActive(true);
-        lifeTimerFullTxt.SetActive(false);
-        lifeTimerCountTxt.gameObject.SetActive(true);
-
-        TimeSpan remaining = LifeManager.Instance.NextLifeTime - DateTime.UtcNow;
+        TimeSpan remaining = _lifeManager.NextLifeTime - DateTime.UtcNow;
         if (remaining.TotalSeconds < 0) remaining = TimeSpan.Zero;
+
+        // Saniye değişmediyse metne dokunma
+        int sec = (int)remaining.TotalSeconds;
+        if (sec == _lastSec) return;
+        _lastSec = sec;
 
         lifeTimerCountTxt.SetText("{0}:{1:00}", remaining.Minutes, remaining.Seconds);
     }
 
+    void ApplyState(LifeUiState state)
+    {
+        switch (state)
+        {
+            case LifeUiState.Unlimited:
+                lifeAmountText.gameObject.SetActive(false);
+                lifeTimerFullTxt.SetActive(false);
+                lifeTimerCountTxt.gameObject.SetActive(false);
+                break;
+
+            case LifeUiState.Full:
+                lifeAmountText.gameObject.SetActive(true);
+                lifeTimerFullTxt.SetActive(true);
+                lifeTimerCountTxt.gameObject.SetActive(false);
+                break;
+
+            case LifeUiState.Timer:
+                lifeAmountText.gameObject.SetActive(true);
+                lifeTimerFullTxt.SetActive(false);
+                lifeTimerCountTxt.gameObject.SetActive(true);
+                break;
+        }
+    }
+    
     // ── Unlimited Lives UI ─────────────────────────────────────────────────────
 
     private void StartUnlimitedUI(DateTime expiry)
