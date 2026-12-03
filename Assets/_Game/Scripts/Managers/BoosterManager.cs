@@ -47,7 +47,7 @@ public class BoosterManager : MonoBehaviour
             changed = true;
             OnBoosterCountChanged?.Invoke(so.boosterType, data.count);
             OnBoosterLevelUnlocked?.Invoke(so.boosterType);
-            Debug.LogWarning("Booster Unlock: " + so.boosterType.ToString());
+            //Debug.LogWarning("Booster Unlock: " + so.boosterType.ToString());
         }
 
         if (changed)
@@ -109,7 +109,7 @@ public class BoosterManager : MonoBehaviour
         foreach (var booster in boosterData.Values)
             booster.count += 3;
         Save();
-        Debug.Log("Boosterlar eklendi.");
+        //Debug.Log("Boosterlar eklendi.");
     }
 
     public void ResetBooster()
@@ -117,7 +117,7 @@ public class BoosterManager : MonoBehaviour
         foreach (var booster in boosterData.Values)
             booster.count = 0;
         Save();
-        Debug.Log("Boosterlar resetlendi.");
+        //Debug.Log("Boosterlar resetlendi.");
     }
 
     #endregion

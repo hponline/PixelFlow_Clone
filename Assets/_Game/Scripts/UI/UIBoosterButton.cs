@@ -98,7 +98,7 @@ public class UIBoosterButton : MonoBehaviour
     {
         if (!BoosterManager.Instance.IsUnlocked(boosterType))
         {
-            Debug.Log("Booster açýk deðil");
+            //Debug.Log("Booster açýk deðil");
             return;
         }
 

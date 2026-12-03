@@ -77,7 +77,7 @@ public class TurretSlotManager : MonoBehaviour
             }
         }
 
-        Debug.Log("TurretManager Slotlar Dolu");
+        //Debug.Log("TurretManager Slotlar Dolu");
         GameEvent.TriggerLevelLose();
         return false;
     }

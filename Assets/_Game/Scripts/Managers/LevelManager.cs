@@ -106,7 +106,7 @@ public class LevelManager : MonoBehaviour
         ClearBlocks();
         TurretManager.Instance.ClearAllTurrets();
         PlatePoolManager.Instance.ResetPlate();
-        Debug.Log("Clear Level");
+        //Debug.Log("Clear Level");
     }
 
 
@@ -135,7 +135,7 @@ public class LevelManager : MonoBehaviour
 
     void LoseLevel()
     {
-        Debug.Log("Level Lose");
+        //Debug.Log("Level Lose");
     }
 
     void DestroyActiveBlock(GameObject block) => activeBlocks.Remove(block);
@@ -179,7 +179,7 @@ public class LevelManager : MonoBehaviour
 
         LevelData levelData = JsonUtility.FromJson<LevelData>(json.text);
         GenerateLevel(levelData);
-        Debug.Log($"Level yüklendi: {lvl} Şimdiki level: {levelList.levels[lvl].name}");
+        //Debug.Log($"Level yüklendi: {lvl} Şimdiki level: {levelList.levels[lvl].name}");
     }
 
     void CheckMaxLevel() => maxLevel = levelList.levels.Length;
@@ -194,7 +194,7 @@ public class LevelManager : MonoBehaviour
     {
         if (playAreaMin == null || playAreaMax == null)
         {
-            Debug.LogWarning("PlayAreaMin/PlayAreaMax atanmamış, grid ortalama/ölçekleme atlanıyor.");
+            //Debug.LogWarning("PlayAreaMin/PlayAreaMax atanmamış, grid ortalama/ölçekleme atlanıyor.");
             currentVisualScale = 1f;
             return;
         }

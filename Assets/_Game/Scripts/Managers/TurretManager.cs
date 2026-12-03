@@ -137,7 +137,7 @@ public class TurretManager : MonoBehaviour
         int currentTurret = initialTurretCount / lowTurretThreshold;
         if (!isSpeedBoosted && activeTurret.Count <= currentTurret)
         {
-            Debug.Log("boost");
+            //Debug.Log("boost");
             isSpeedBoosted = true;
             TurretSpeed();
         }
@@ -176,7 +176,7 @@ public class TurretManager : MonoBehaviour
         var plateManager = PlatePoolManager.Instance;
         if (!plateManager.TryGetPlate(out Plate plate))
         {
-            Debug.Log("Boþ plate yok");
+            //Debug.Log("Boþ plate yok");
             return;
         }
         turret.enabled = false;

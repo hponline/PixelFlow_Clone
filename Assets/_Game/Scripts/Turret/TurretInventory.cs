@@ -252,7 +252,7 @@ public class TurretInventory : MonoBehaviour
         if (!active)
             RestoreDefaultClickable();
 
-        Debug.Log("Highlighted" + active);
+        //Debug.Log("Highlighted" + active);
     }
 
     public void ShowPanel(bool state)
