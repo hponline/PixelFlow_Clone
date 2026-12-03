@@ -36,7 +36,7 @@ public class Projectile : MonoBehaviour, IPoolable
     void OnHit()
     {
         bool valid = sessionId == LevelManager.Instance.SessionId
-            && target != null 
+            && target != null
             && target.gameObject.activeInHierarchy;
         if (valid) target.DestroyBlock();
         LeanPool.Despawn(gameObject);

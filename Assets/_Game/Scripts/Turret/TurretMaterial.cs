@@ -16,13 +16,13 @@ public class TurretMaterial : MonoBehaviour
     [SerializeField] Material lockedMaterial;
     [SerializeField] TextMeshPro defaultTxt;
     [SerializeField] TextMeshPro targetTxt;
-    [SerializeField] Outline outline;
+    //[SerializeField] Outline outline;
 
     [SerializeField] GameObject visualObj;
 
     private void OnEnable()
     {
-        defaultMaterial = visualObj.GetComponent<Renderer>().material;
+        defaultMaterial = visualObj.GetComponent<Renderer>().sharedMaterial;
     }
 
     public void SetState(TurretUnlockState state)
@@ -36,33 +36,27 @@ public class TurretMaterial : MonoBehaviour
         switch (currentState)
         {
             case TurretUnlockState.Unlocked:
-                targetMaterial.material = defaultMaterial;
-                SetText("" + turret.projectileMagazine);
+                targetMaterial.sharedMaterial = defaultMaterial;
+                defaultTxt.SetText("{0}", turret.projectileMagazine);
                 break;
             case TurretUnlockState.Locked:
-                targetMaterial.material = lockedMaterial;
-                SetText("?");
+                targetMaterial.sharedMaterial = lockedMaterial;
+                defaultTxt.SetText("?");
                 break;
             default:
                 break;
         }
     }
 
-    void SetText(string text)
-    {
-        defaultTxt.SetText(text);
-    }
-
     public void TurretLock()
     {
-        SetState(TurretUnlockState.Locked);
-        
-        outline.enabled = true;
+        SetState(TurretUnlockState.Locked);        
+        //outline.enabled = true;
     }
 
     public void TurretUnlock()
     {
         SetState(TurretUnlockState.Unlocked);
-        outline.enabled = false;
+        //outline.enabled = false;
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DG.Tweening;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -24,6 +25,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] float minLoadingTime = 1f;
     [SerializeField, Range(20, 300)] int fpscount = 60;
 
+    [SerializeField] int twenCapasity = 500;
+    [SerializeField] int seqCapasity = 50;
 
     // İzin verilen geçişler. Tabloda olmayan geçiş reddedilir.
     static readonly HashSet<(GameState From, GameState To)> Allowed =
@@ -52,6 +55,7 @@ public class GameManager : MonoBehaviour
         //QualitySettings.vSyncCount = 0;
         //Application.targetFrameRate = fpscount;
 
+        DOTween.SetTweensCapacity(twenCapasity, seqCapasity);
         Time.timeScale = 0.0f;              //Loading/MainMenu'de oyun donuk (1 → 0)
         //Time.timeScale = 1.0f;
         CurrentState = GameState.Loading;

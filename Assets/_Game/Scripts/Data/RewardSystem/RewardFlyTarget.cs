@@ -34,6 +34,8 @@ public class RewardFlyTarget : MonoBehaviour
         if (_punch != null && _punch.IsActive())
         {
             _punch.Kill();
+            if(_punch != null && _punch.IsActive()) _punch.Kill();
+            _punch = null;
             Anchor.localScale = _baseScale;
         }
     }
@@ -55,6 +57,9 @@ public class RewardFlyTarget : MonoBehaviour
         if (!isActiveAndEnabled) return;
 
         _punch?.Kill();
+        if (_punch != null && _punch.IsActive()) _punch.Kill();
+        _punch = null;
+
         Anchor.localScale = _baseScale;
         _punch = Anchor.DOPunchScale(Vector3.one * punchStrength, 0.3f, 5, 1f)
                        .SetUpdate(true)

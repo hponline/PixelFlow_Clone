@@ -273,6 +273,7 @@ public class Turret : MonoBehaviour, IClickable, IPoolable
     public void OnDespawn()
     {
         transform.DOKill();
+        transform.localScale = defaultScale;
         turretLink.Clear();
         OnTurretDestroyed?.Invoke(this);
         turretHighlight.SetHighlighted(false);

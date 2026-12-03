@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -45,5 +46,11 @@ public class FpsDebug : MonoBehaviour
             _lastFps = fps;
             fpsText.SetText("FPS: {0}", fps);
         }
+    }
+
+    [ContextMenu("Count Outline Materials")]
+    void CountOutlineMaterials()
+    {
+        Debug.Log(Resources.FindObjectsOfTypeAll<Material>().Count(m => m.name.StartsWith("Outline")));
     }
 }

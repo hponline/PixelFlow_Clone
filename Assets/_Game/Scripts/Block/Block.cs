@@ -31,7 +31,7 @@ public class Block : MonoBehaviour, IPoolable
         {
             OnBlockDestroyed?.Invoke(this);
             LeanPool.Despawn(gameObject);
-        }).SetLink(gameObject, LinkBehaviour.KillOnDestroy).SetUpdate(true);
+        }).SetLink(gameObject, LinkBehaviour.KillOnDisable).SetUpdate(true);
     }
 
     public void OnSpawn()
