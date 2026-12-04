@@ -17,6 +17,8 @@ MonoBehaviour:
   badge: Best Value
   gold: 2500
   lives: 0
+  _unlimitedLives: 0
+  _unlimitedLivesDuration: 600
   boosters:
   - type: 1
     amount: 5

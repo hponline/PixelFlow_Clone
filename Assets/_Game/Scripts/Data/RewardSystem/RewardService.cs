@@ -15,7 +15,12 @@ public class RewardService : MonoBehaviour
     {
         foreach (var item in items)
         {
-            if (item.amount <= 0) continue;
+            if (item.type == RewardType.UnlimitedLife)
+            {
+                if (item.durationSeconds <= 0) continue;
+            }
+
+            else if (item.amount <= 0) continue;
 
             switch (item.type)
             {
@@ -24,6 +29,9 @@ public class RewardService : MonoBehaviour
                     break;
                 case RewardType.Life:
                     LifeManager.Instance.Add(item.amount);
+                    break;
+                case RewardType.UnlimitedLife:
+                    LifeManager.Instance.ActivateUnlimitedLives(item.durationSeconds);
                     break;
                 case RewardType.Booster:
                     BoosterManager.Instance.AddBooster(item.booster, item.amount);
@@ -34,10 +42,12 @@ public class RewardService : MonoBehaviour
             {
                 RewardType.Currency => item.currency.ToString(),
                 RewardType.Booster => item.booster.ToString(),
+                RewardType.UnlimitedLife => "UnlimitedLife",
                 _ => "Life"
             };
+            int amount = item.type == RewardType.UnlimitedLife ? 1 : item.amount;
             // Analytics: resource earn eventi (item, amount, source, sourceId)
-            Analytics.Service.LogResourceEarn(name, item.amount, source.ToString(), sourceId);
+            Analytics.Service.LogResourceEarn(name, amount, source.ToString(), sourceId);
 
         }
         OnRewardGranted?.Invoke(items, source);

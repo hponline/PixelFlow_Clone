@@ -12,7 +12,6 @@ public class ShopPackItemUI : MonoBehaviour
     private void OnEnable()
     {
         ShopManager.Instance.OnReady += RefreshPrice;
-        RefreshPrice();
     }
 
     private void OnDisable()
@@ -22,11 +21,13 @@ public class ShopPackItemUI : MonoBehaviour
 
     void Start()
     {
+        RefreshPrice();
+
         nameText.SetText(pack.displayName);
         goldText.SetText(pack.gold.ToString("N0") + " Gold");
 
         if(livesText != null)
-            livesText.SetText($"x{pack.lives}");
+            livesText.SetText("x{0}", pack.lives);
 
         badgeText.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(pack.badge));
         badgeText.SetText(pack.badge);

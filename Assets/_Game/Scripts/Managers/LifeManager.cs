@@ -14,6 +14,7 @@ public class LifeManager : MonoBehaviour
     private DateTime nextLifeTime;
     private DateTime _unlimitedLivesExpiry;
     bool _wasUnlimited;
+    bool _prefsDirty;
 
     public int CurrentLife => currentLife;
     public DateTime NextLifeTime => nextLifeTime;
@@ -22,7 +23,6 @@ public class LifeManager : MonoBehaviour
 
     public bool HasEnoughLife() => currentLife > 0 || IsUnLimitedLives;
     public bool IsUnLimitedLives => DateTime.UtcNow < _unlimitedLivesExpiry;
-
 
     public event Action<int> OnLifeChanged;
     public event Action<DateTime> OnUnLimitedLivesActivited;
@@ -45,12 +45,27 @@ public class LifeManager : MonoBehaviour
         ApplyOfflineRegen();
 
         _wasUnlimited = IsUnLimitedLives;
+    }
+
+    void OnEnable()
+    {
         GameEvent.OnLevelRestart += OnConsumeLife;
     }
 
     void OnDisable()
     {
         GameEvent.OnLevelRestart -= OnConsumeLife;
+        FlushPrefs();
+    }
+
+    void OnApplicationPause(bool pause)
+    {
+        if (pause) FlushPrefs();
+    }
+
+    void OnApplicationQuit()
+    {
+        FlushPrefs();
     }
 
     void Update()
@@ -91,6 +106,11 @@ public class LifeManager : MonoBehaviour
         Add(1);
     }
 
+    [Button]
+    public void TestAddUnlimitedLife()
+    {
+        ActivateUnlimitedLives(10);
+    }
     // ── Sınırsız Can ──────────────────────────────────────────────────────────
     /// <summary>
     /// Aktifken üstüne alınırsa süre sıfırlanmaz, mevcut expiry'nin üstüne eklenir.
@@ -100,9 +120,8 @@ public class LifeManager : MonoBehaviour
         DateTime baseTime = IsUnLimitedLives ? _unlimitedLivesExpiry : DateTime.UtcNow;
         _unlimitedLivesExpiry = baseTime.AddSeconds(durationSeconds);
         _wasUnlimited = true;
-        SaveData();
+        SaveData(flushNow: true);   // satın alma: hemen diske yaz
         OnUnLimitedLivesActivited?.Invoke(_unlimitedLivesExpiry);
-
     }
 
     public void Add(int amount)
@@ -110,16 +129,11 @@ public class LifeManager : MonoBehaviour
         currentLife = Mathf.Min(currentLife + amount, 99);
 
         OnLifeChanged?.Invoke(currentLife);
-        SaveData();
+        SaveData(flushNow: true);   // ödül/satın alma: hemen diske yaz
     }
 
     // ── Offline Regen (Oyun Kapalıyken) ───────────────────────────────────────
 
-    /// <summary>
-    /// Uygulama başlarken kaydedilmiş nextLifeTime ile UtcNow karşılaştırılır;
-    /// geçen her 10 dakika için bir can eklenir (max 5 ile sınırlı).
-    /// </summary>
-    /// 
     private void ApplyOfflineUnlimitedExpiry()
     {
         if (_unlimitedLivesExpiry == DateTime.MinValue) return;
@@ -128,6 +142,7 @@ public class LifeManager : MonoBehaviour
         currentLife = 0;
         nextLifeTime = DateTime.UtcNow.AddSeconds(RegenDurationSeconds);
         _unlimitedLivesExpiry = DateTime.MinValue;
+        SaveData();   // kaydedilmezse her açılışta sayaç yeniden başlıyordu
     }
 
     private void ApplyOfflineRegen()
@@ -165,11 +180,20 @@ public class LifeManager : MonoBehaviour
         OnLifeChanged?.Invoke(currentLife);
     }
 
-    private void SaveData()
+    private void SaveData(bool flushNow = false)
     {
         PlayerPrefs.SetInt(KEYS_CURRENT_LIFE, currentLife);
         PlayerPrefs.SetString(KEYS_NEXT_LIFE_TIME, nextLifeTime.ToBinary().ToString());
         PlayerPrefs.SetString(KEYS_UNLIMITED_LIVES_EXPIRY, _unlimitedLivesExpiry.ToBinary().ToString());
+
+        _prefsDirty = true;
+        if (flushNow) FlushPrefs();
+    }
+
+    private void FlushPrefs()
+    {
+        if (!_prefsDirty) return;
+        _prefsDirty = false;
         PlayerPrefs.Save();
     }
 

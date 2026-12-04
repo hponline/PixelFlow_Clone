@@ -16,7 +16,6 @@ public class TurretMaterial : MonoBehaviour
     [SerializeField] Material lockedMaterial;
     [SerializeField] TextMeshPro defaultTxt;
     [SerializeField] TextMeshPro targetTxt;
-    //[SerializeField] Outline outline;
 
     [SerializeField] GameObject visualObj;
 
@@ -51,12 +50,10 @@ public class TurretMaterial : MonoBehaviour
     public void TurretLock()
     {
         SetState(TurretUnlockState.Locked);        
-        //outline.enabled = true;
     }
 
     public void TurretUnlock()
     {
         SetState(TurretUnlockState.Unlocked);
-        //outline.enabled = false;
     }
 }

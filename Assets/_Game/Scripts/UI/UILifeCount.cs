@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using System;
 using TMPro;
-using System.Collections;
 
 public class UILifeCount : MonoBehaviour
 {
@@ -16,8 +15,8 @@ public class UILifeCount : MonoBehaviour
 
     LifeUiState _state = LifeUiState.None;
     int _lastSec = -1;
+    int _lastUnlimitedSec = -1;
 
-    Coroutine _unlimitedCoroutine;
     LifeManager _lifeManager;
 
     private void OnEnable()
@@ -25,6 +24,7 @@ public class UILifeCount : MonoBehaviour
         _lifeManager = LifeManager.Instance;
         _state = LifeUiState.None;
         _lastSec = -1;
+        _lastUnlimitedSec = -1;
 
         _lifeManager.OnLifeChanged += UpdateLifeText;
         _lifeManager.OnUnLimitedLivesActivited += StartUnlimitedUI;
@@ -35,11 +35,13 @@ public class UILifeCount : MonoBehaviour
         if (_lifeManager.IsUnLimitedLives)
             StartUnlimitedUI(_lifeManager.UnlimitedLivesExpiry);
         else
-            StopUnlimitedUI();        
+            StopUnlimitedUI();
     }
 
     void OnDisable()
     {
+        if (_lifeManager == null) return;
+
         _lifeManager.OnLifeChanged -= UpdateLifeText;
         _lifeManager.OnUnLimitedLivesActivited -= StartUnlimitedUI;
         _lifeManager.OnUnlimitedLivesExpired -= StopUnlimitedUI;
@@ -62,8 +64,15 @@ public class UILifeCount : MonoBehaviour
         if (state != _state)
         {
             _state = state;
-            _lastSec = -1;          // geri sayım metni yeniden yazılsın
+            _lastSec = -1;
+            _lastUnlimitedSec = -1;
             ApplyState(state);
+        }
+
+        if (state == LifeUiState.Unlimited)
+        {
+            UpdateUnlimitedTimer();
+            return;
         }
 
         // Sadece geri sayım durumunda timer lazım
@@ -103,38 +112,36 @@ public class UILifeCount : MonoBehaviour
                 break;
         }
     }
-    
+
     // ── Unlimited Lives UI ─────────────────────────────────────────────────────
 
     private void StartUnlimitedUI(DateTime expiry)
     {
-        if (_unlimitedCoroutine != null)
-            StopCoroutine(_unlimitedCoroutine);
-
         unlimitedIcon.SetActive(true);
         unlimitedTimerTxt.gameObject.SetActive(true);
-        _unlimitedCoroutine = StartCoroutine(UnlimitedCountdownCoroutine(expiry));
+
+        _lastUnlimitedSec = -1;
+        UpdateUnlimitedTimer();   // ilk karede eski metin görünmesin
     }
 
     private void StopUnlimitedUI()
     {
-        if (_unlimitedCoroutine != null)
-            StopCoroutine(_unlimitedCoroutine);
-
         unlimitedIcon.SetActive(false);
         unlimitedTimerTxt.gameObject.SetActive(false);
     }
 
-    private IEnumerator UnlimitedCountdownCoroutine(DateTime expiry)
+    void UpdateUnlimitedTimer()
     {
-        while (DateTime.UtcNow < expiry)
-        {
-            TimeSpan remaining = expiry - DateTime.UtcNow;
-            string fmt = remaining.TotalHours >= 1 ? @"h\:mm\:ss" : @"mm\:ss";
-            unlimitedTimerTxt.SetText(remaining.ToString(fmt));
-            yield return new WaitForSeconds(1f);
-        }
-        unlimitedTimerTxt.SetText("00:00");
+        int sec = Mathf.Max(0, (int)Math.Ceiling((_lifeManager.UnlimitedLivesExpiry - DateTime.UtcNow).TotalSeconds));
+        if (sec == _lastUnlimitedSec) return;
+        _lastUnlimitedSec = sec;
+
+        int h = sec / 3600;
+        int m = (sec % 3600) / 60;
+        int s = sec % 60;
+
+        if (h > 0) unlimitedTimerTxt.SetText("{0}:{1:00}:{2:00}", h, m, s);
+        else unlimitedTimerTxt.SetText("{0:00}:{1:00}", m, s);
     }
 
     void PunchPanel()

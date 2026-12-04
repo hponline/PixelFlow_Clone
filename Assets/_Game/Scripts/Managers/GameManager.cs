@@ -135,7 +135,11 @@ public class GameManager : MonoBehaviour
     public void StartGame()
     {
         if (CurrentState != GameState.MainMenu) return;
-        if (!LifeManager.Instance.HasEnoughLife()) return;
+        //if (!LifeManager.Instance.HasEnoughLife())
+        //{
+        //    Debug.Log("Can yok");
+        //    return;
+        //}
 
         if (_levelDirty)
         {
@@ -190,7 +194,11 @@ public class GameManager : MonoBehaviour
     public void RestartGame()
     {
         if (CurrentState == GameState.Loading || CurrentState == GameState.MainMenu) return;
-        if (!LifeManager.Instance.HasEnoughLife()) return;
+        if (!LifeManager.Instance.HasEnoughLife())
+        {
+            Debug.Log("Can yok");
+            return;
+        }
 
         GameEvent.TriggerLevelRestart();
     }

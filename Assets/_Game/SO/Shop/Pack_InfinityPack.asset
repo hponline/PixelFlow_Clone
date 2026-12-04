@@ -17,6 +17,8 @@ MonoBehaviour:
   badge: INFINITY farmer
   gold: 5000
   lives: 10
+  _unlimitedLives: 0
+  _unlimitedLivesDuration: 600
   boosters:
   - type: 1
     amount: 10
