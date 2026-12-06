@@ -28,6 +28,8 @@ public class TurretManager : MonoBehaviour
     [SerializeField] List<Turret> turretLocks = new();
     public List<GameObject> activeTurret = new();
 
+    bool isActive = false;
+
     void Awake()
     {
         Instance = this;
@@ -69,6 +71,16 @@ public class TurretManager : MonoBehaviour
     public void TurretSpeed()
     {
         OnTurretSpeedChanged?.Invoke();
+    }
+
+    public void Toggle()
+    {
+        isActive = !isActive;
+
+        foreach (var slot in activeTurret)
+        {
+            slot.gameObject.SetActive(isActive);
+        }
     }
 
     public Turret SpawnTurretWithAmmo(TileType color, int ammo, TurretUnlockState state)

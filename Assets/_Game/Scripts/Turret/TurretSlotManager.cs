@@ -11,6 +11,8 @@ public class TurretSlotManager : MonoBehaviour
     public event Action<bool> OnTurretPlaceChanged;
     bool wasAllFull;
 
+    bool isActive = false;
+
     private void Awake()
     {
         Instance = this;
@@ -30,6 +32,16 @@ public class TurretSlotManager : MonoBehaviour
         foreach (var item in turretSlots)
         {
             item.ClearState();
+        }
+    }
+
+    public void Toggle()
+    {
+        isActive = !isActive;
+
+        foreach (var slot in turretSlots)
+        {
+            slot.gameObject.SetActive(isActive);
         }
     }
 

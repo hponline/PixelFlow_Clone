@@ -47,6 +47,8 @@ public class LevelManager : MonoBehaviour
 
     public int ActiveBlocksCount => activeBlocks.Count;
 
+    bool isActive = false;
+
     private void Awake()
     {
         Instance = this;
@@ -109,7 +111,25 @@ public class LevelManager : MonoBehaviour
         //Debug.Log("Clear Level");
     }
 
+    public void Toggle()
+    {
+        isActive = !isActive;
 
+        foreach (var slot in activeBlocks)
+        {
+            slot.gameObject.SetActive(isActive);
+        }
+    }
+
+    public void Outline()
+    {
+        isActive = !isActive;
+
+        foreach (var slot in activeBlocks)
+        {
+            slot.GetComponent<Outline>().enabled = isActive;
+        }
+    }
 
     void OnHandleLevelReset()
     {
