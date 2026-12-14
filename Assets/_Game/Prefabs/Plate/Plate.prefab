@@ -315,7 +315,7 @@ MonoBehaviour:
   _startPosition: 0
   preserveUniformSpeedWithOffset: 0
   _followSpeed: 1
-  _followDuration: 1
+  _followDuration: 0.15
   _speedModifier:
     blend: 1
     useClippedPercent: 0

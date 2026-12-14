@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
     public event Action<float> OnLoadingProgress;
 
     [SerializeField] float minLoadingTime = 1f;
-    [SerializeField, Range(20, 300)] int fpscount = 60;
+    [SerializeField, Range(1, 300)] int fpscount = 60;
 
     [SerializeField] int twenCapasity = 500;
     [SerializeField] int seqCapasity = 50;

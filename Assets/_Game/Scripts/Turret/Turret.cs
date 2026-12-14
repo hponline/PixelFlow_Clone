@@ -31,7 +31,11 @@ public class Turret : MonoBehaviour, IClickable, IPoolable
     Vector3 defaultScale;
 
     [SerializeField] TurretState currentState;
-    public void SetPlate(Plate plate) => currentPlate = plate;
+    public void SetPlate(Plate plate)
+    {
+        currentPlate = plate;
+        turretShooter.ResetSweep();
+    }
     public void SetClickable(bool state)
     {
         if (_collider == null) return;
@@ -65,11 +69,21 @@ public class Turret : MonoBehaviour, IClickable, IPoolable
         GameEvent.OnTurretFired -= UpdateMagazineUI;
     }
 
-    private void Update()
+    private void LateUpdate()
     {
-        if (currentState == TurretState.OnPlate && GameManager.Instance.CanPlay())
-            turretShooter.TryShoot();
+        if (CanSweep())
+            turretShooter.Sweep(currentPlate.follower);
     }
+
+    public void FinishSweep()
+    {
+        if (CanSweep())
+            turretShooter.SweepTo(currentPlate.follower, 1.0);
+    }
+
+    bool CanSweep() => currentState == TurretState.OnPlate
+        && currentPlate != null
+        && GameManager.Instance.CanPlay();
 
     public void Init(GridContext context, int ammo, TurretUnlockState state)
     {
@@ -172,18 +186,18 @@ public class Turret : MonoBehaviour, IClickable, IPoolable
     {
         transform.DOJump(TurretManager.Instance.GetSplinePosition(), 3f, 1, jumpAnimDuration).SetEase(Ease.InOutQuad).SetLink(gameObject, LinkBehaviour.KillOnDisable)
             .OnComplete(() =>
-        {
+            {
 
-            SetState(TurretState.OnPlate);
-            SetPlate(plate);
-            transform.SetParent(mountPoint);
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
-            this.enabled = true;
-            SetClickable(false);
+                SetState(TurretState.OnPlate);
+                SetPlate(plate);
+                transform.SetParent(mountPoint);
+                transform.localPosition = Vector3.zero;
+                transform.localRotation = Quaternion.identity;
+                this.enabled = true;
+                SetClickable(false);
 
-            onComplete?.Invoke();
-        });
+                onComplete?.Invoke();
+            });
     }
 
     void UpdateMagazineUI()
@@ -278,4 +292,5 @@ public class Turret : MonoBehaviour, IClickable, IPoolable
         OnTurretDestroyed?.Invoke(this);
         turretHighlight.SetHighlighted(false);
     }
+
 }

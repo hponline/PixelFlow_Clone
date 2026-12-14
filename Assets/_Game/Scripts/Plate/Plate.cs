@@ -67,6 +67,8 @@ public class Plate : MonoBehaviour
     private void OnEnd(double percent)
     {
         follower.onEndReached -= OnEnd;
+        if (currentTurret != null)
+            currentTurret.FinishSweep();
 
         if (currentTurret != null)
         {
