@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "727282958366",
+    "firebase_url": "https://chickenflow-983f3-default-rtdb.firebaseio.com",
+    "project_id": "chickenflow-983f3",
+    "storage_bucket": "chickenflow-983f3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:727282958366:android:ec0edb35d5a4071630ae0f",
+        "android_client_info": {
+          "package_name": "com.HpOnline.ChickenFlow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKvzlbn5wLzYlZ5mqLDHxFpbJ8n1WjGPg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

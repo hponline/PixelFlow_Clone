@@ -1,4 +1,3 @@
-using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -6,6 +5,8 @@ public class FpsDebug : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI fpsText;
     [SerializeField] TextMeshProUGUI activeBlockText;
+
+    [SerializeField, Range(1, 300)] int fpscount = 60;
 
     float _fpsTimer;
     int _fpsFrames;
@@ -15,7 +16,7 @@ public class FpsDebug : MonoBehaviour
     static void InitFrameRate()
     {
         QualitySettings.vSyncCount = 0;
-        //Application.targetFrameRate = -1;
+        //Application.targetFrameRate = fpscount;
 
         int refreshRate = Mathf.RoundToInt(
     (float)Screen.currentResolution.refreshRateRatio.value
@@ -46,11 +47,5 @@ public class FpsDebug : MonoBehaviour
             _lastFps = fps;
             fpsText.SetText("FPS: {0}", fps);
         }
-    }
-
-    [ContextMenu("Count Outline Materials")]
-    void CountOutlineMaterials()
-    {
-        Debug.Log(Resources.FindObjectsOfTypeAll<Material>().Count(m => m.name.StartsWith("Outline")));
     }
 }

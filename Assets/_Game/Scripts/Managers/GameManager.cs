@@ -23,7 +23,7 @@ public class GameManager : MonoBehaviour
     public event Action<float> OnLoadingProgress;
 
     [SerializeField] float minLoadingTime = 1f;
-    [SerializeField, Range(1, 300)] int fpscount = 60;
+    
 
     [SerializeField] int twenCapasity = 500;
     [SerializeField] int seqCapasity = 50;
@@ -51,9 +51,7 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
-        Instance = this;
-        //QualitySettings.vSyncCount = 0;
-        //Application.targetFrameRate = fpscount;
+        Instance = this;        
 
         DOTween.SetTweensCapacity(twenCapasity, seqCapasity);
         Time.timeScale = 0.0f;              //Loading/MainMenu'de oyun donuk (1 → 0)
