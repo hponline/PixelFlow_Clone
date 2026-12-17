@@ -43,7 +43,6 @@ public class ShopManager : MonoBehaviour
     {
         if (Grant(id))
             Analytics.Service.LogPurchase(id, price, currency, transactionId);
-
         SetPurchasing(false);
     }
 

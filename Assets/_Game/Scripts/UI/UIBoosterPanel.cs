@@ -44,6 +44,9 @@ public class UIBoosterPanel : MonoBehaviour
                 }},
             RewardSource.UIShop, boosterType.ToString());
         Reward();
+
+        Analytics.Service.LogResourceSpend(boosterType.ToString(), 1, "booster_panel");
+
         UIManager.Instance.ClosePanel();
     }
 

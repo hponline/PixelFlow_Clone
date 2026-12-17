@@ -1,30 +1,47 @@
+using System;
 using UnityEngine;
 using Firebase;
-using Firebase.Extensions;
+using Firebase.Auth;
 
 public class FirebaseInitializer : MonoBehaviour
 {
-    private void Start()
+    public static bool IsReady { get; private set; }
+    public static string UserId { get; private set; }
+    public static event Action OnReady;
+
+    private async void Start()
     {
-        FirebaseApp.CheckAndFixDependenciesAsync()
-            .ContinueWithOnMainThread(task =>
+        try
+        {
+            DependencyStatus status = await FirebaseApp.CheckAndFixDependenciesAsync();
+            if (status != DependencyStatus.Available)
             {
-                if (task.Result == DependencyStatus.Available)
-                {
-                    FirebaseApp app = FirebaseApp.DefaultInstance;
+                Debug.LogError($"Firebase dependency error: {status}");
+                return;
+            }
 
 #if !UNITY_EDITOR
-Analytics.SetService(new FirebaseAnalyticsService());
+            Analytics.SetService(new FirebaseAnalyticsService());
 #endif
-                    Debug.Log("Firebase initialized successfully!");
-                }
-                else
-                {
-                    Debug.LogError(
-                        $"Firebase dependency error: {task.Result}"
-                    );
-                }
 
-            });
+            FirebaseAuth auth = FirebaseAuth.DefaultInstance;
+            if (auth.CurrentUser == null)
+            {
+                AuthResult result = await auth.SignInAnonymouslyAsync();
+                UserId = result.User.UserId;
+            }
+            else
+            {
+                UserId = auth.CurrentUser.UserId;
+            }
+
+            IsReady = true;
+            OnReady?.Invoke();
+            Debug.Log($"Firebase hazýr. UserId: {UserId}");
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"Firebase init hatasý: {e}");
+        }
     }
 }

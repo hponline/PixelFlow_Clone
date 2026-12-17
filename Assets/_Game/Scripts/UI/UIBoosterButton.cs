@@ -21,6 +21,7 @@ public class UIBoosterButton : MonoBehaviour
     [SerializeField] Button passiveButton;
     [SerializeField] RectTransform buttonRect;
 
+    readonly LevelAnalyticsTracker _analytics = new LevelAnalyticsTracker();
 
     private void Start()
     {
@@ -116,10 +117,7 @@ public class UIBoosterButton : MonoBehaviour
         {
             if (!BoosterManager.Instance.TryUseBooster(boosterType)) return;
             boosterSO.Activate(new BoosterContext());
-            Analytics.Service.LogResourceSpend(boosterType.ToString(), 1, "booster_spend");
-
-            // level parametresi eklenebilir -- kaçýncý levellerde hangi booster kullanmýþ infosu için
-            // plate ve shuffle için
+            LevelManager.Instance._analytics.UseBooster(boosterType.ToString());
         }
     }
 

@@ -49,6 +49,8 @@ public class LevelManager : MonoBehaviour
 
     bool isActive = false;
 
+    public readonly LevelAnalyticsTracker _analytics = new LevelAnalyticsTracker();
+
     private void Awake()
     {
         Instance = this;
@@ -108,10 +110,9 @@ public class LevelManager : MonoBehaviour
         ClearBlocks();
         TurretManager.Instance.ClearAllTurrets();
         PlatePoolManager.Instance.ResetPlate();
-        //Debug.Log("Clear Level");
     }
 
-    public void Toggle()
+    public void Toggle() //
     {
         isActive = !isActive;
 
@@ -121,7 +122,7 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    public void Outline()
+    public void Outline() //
     {
         isActive = !isActive;
 
@@ -133,6 +134,7 @@ public class LevelManager : MonoBehaviour
 
     void OnHandleLevelReset()
     {
+        _analytics.RestartLevel();
         ClearLevel();
         LoadLevel(currentLevel);
     }
@@ -150,12 +152,16 @@ public class LevelManager : MonoBehaviour
         if (config != null)
             RewardFlyService.Instance.Play(config.GetRewards(), winPanel.CoinSpawnPos);
 
+        //Analytics.Service.LogLevelEnd(completedLvl, true, 1, 1);
+        _analytics.EndLevel(true);
         GameEvent.TriggerLevelCompleted();
     }
 
     void LoseLevel()
     {
-        //Debug.Log("Level Lose");
+        // kaç saniyede bitti (levelTimer) - kaç denemede geçti (attempt) eklenecek.
+        int completedLvl = currentLevel;
+        _analytics.EndLevel(false);
     }
 
     void DestroyActiveBlock(GameObject block) => activeBlocks.Remove(block);
@@ -199,7 +205,8 @@ public class LevelManager : MonoBehaviour
 
         LevelData levelData = JsonUtility.FromJson<LevelData>(json.text);
         GenerateLevel(levelData);
-        //Debug.Log($"Level yüklendi: {lvl} Şimdiki level: {levelList.levels[lvl].name}");
+
+        _analytics.StartLevel(levelIndex);
     }
 
     void CheckMaxLevel() => maxLevel = levelList.levels.Length;
